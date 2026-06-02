@@ -1,1104 +1,1157 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Coś po drugiej stronie sygnału</title>
+<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>Coś po drugiej stronie sygnału — zapowiedź</title>
 <style>
-/* ── RESET & BASE ── */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
   --green:#3aff8a;--green-dim:#1f6b3f;--green-bright:#7dffb0;
+  --amber:#ff7a1e;--amber-bright:#ffd24a;
   --yellow:#ffd83a;--yellow-bright:#ffe87d;
   --red:#ff5d5d;--red-bright:#ff9a9a;
   --blue:#5db0ff;--blue-bright:#9accff;
   --bg:#040d06;--bg2:#060f08;--bg3:#081109;
   --text:#d4dcc8;--text-dim:#8a9a78;
-  --mono:'DejaVu Sans Mono',Courier,monospace;
-  --serif:Georgia,serif;
+  --mono:'DejaVu Sans Mono',Courier,monospace;--serif:Georgia,serif;
 }
-html{background:var(--bg);color:var(--text);font-family:var(--serif);
-  font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
-body{max-width:440px;margin:0 auto;min-height:100vh;
-  background:linear-gradient(180deg,#061008 0%,var(--bg) 8%)}
-
-/* ── SCANLINE OVERLAY ── */
-body::before{
-  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
-  background:repeating-linear-gradient(0deg,transparent,transparent 3px,
-    rgba(0,0,0,0.13) 3px,rgba(0,0,0,0.13) 4px);
-}
-/* ── CRT FLICKER ── */
-@keyframes flicker{0%,100%{opacity:1}92%{opacity:0.97}95%{opacity:0.92}97%{opacity:0.98}}
-body{animation:flicker 8s infinite}
-
-/* ── SCROLL REVEAL ── */
-.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+html{background:var(--bg);color:var(--text);font-family:var(--serif);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+body{max-width:460px;margin:0 auto;background:linear-gradient(180deg,#061008 0%,var(--bg) 8%);overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.13) 3px,rgba(0,0,0,0.13) 4px)}
+@keyframes flicker{0%,100%{opacity:1}92%{opacity:0.97}95%{opacity:0.93}97%{opacity:0.99}}
+body{animation:flicker 9s infinite}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
 .reveal.visible{opacity:1;transform:none}
-
-/* ── SECTIONS ── */
-.section{padding:48px 22px 0;position:relative}
-.section:last-child{padding-bottom:64px}
-
-/* ── TERMINAL FRAME ── */
-.term-frame{
-  border:1px solid var(--green-dim);padding:0;
-  position:relative;overflow:hidden;background:var(--bg2);
-  margin:20px 0;
-}
-.term-frame::before{
-  content:'';position:absolute;inset:0;
-  background:repeating-linear-gradient(0deg,transparent,transparent 3px,
-    rgba(58,255,138,0.025) 3px,rgba(58,255,138,0.026) 4px);
-  pointer-events:none;z-index:1;
-}
-.term-header{
-  font-family:var(--mono);font-size:10px;font-weight:bold;
-  color:var(--green-bright);background:#031208;
-  padding:7px 12px 6px;border-bottom:1px solid var(--green-dim);
-  letter-spacing:1.5px;display:flex;justify-content:space-between;align-items:center;
-}
-.term-header .badge{
-  font-size:9px;color:var(--green-dim);letter-spacing:1px;
-}
-.term-body{padding:12px;position:relative;z-index:2}
-
-/* ── TYPOGRAPHY ── */
-.kicker{
-  font-family:var(--mono);font-size:9px;letter-spacing:3px;
-  text-transform:uppercase;color:var(--green);opacity:.8;margin-bottom:14px;
-}
-h1{
-  font-size:clamp(26px,7vw,34px);line-height:1.08;
-  color:#eaf2e0;font-weight:normal;margin-bottom:8px;
-}
-.subtitle{
-  font-family:var(--mono);font-size:11px;color:var(--green);
-  letter-spacing:.5px;margin-bottom:14px;display:block;
-}
-.byline{
-  font-family:var(--mono);font-size:8px;color:var(--green-dim);
-  border-top:1px solid var(--green-dim);border-bottom:1px solid var(--green-dim);
-  padding:5px 0;margin-bottom:18px;letter-spacing:1px;
-}
-.lead{
-  font-size:15px;color:#cdd6c0;line-height:1.6;margin-bottom:16px;
-}
-.drop{
-  float:left;font-size:52px;line-height:.78;color:var(--green);
-  padding:2px 6px 0 0;font-family:var(--mono);
-}
-p{margin-bottom:12px;font-size:14px;line-height:1.6}
-h2{
-  font-family:var(--mono);font-size:14px;color:var(--green);
-  font-weight:bold;margin:32px 0 12px;letter-spacing:.5px;
-  border-bottom:1px solid var(--green-dim);padding-bottom:6px;
-}
+.section{padding:46px 20px 0}
+.section:last-child{padding-bottom:60px}
+.kicker{font-family:var(--mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--amber);opacity:.85;margin-bottom:14px}
+h1{font-size:clamp(27px,7.5vw,36px);line-height:1.06;color:#eaf2e0;font-weight:normal;margin-bottom:8px;letter-spacing:.5px}
+.subtitle{font-family:var(--mono);font-size:11px;color:var(--green);letter-spacing:.5px;margin-bottom:14px;display:block}
+.byline{font-family:var(--mono);font-size:8px;color:var(--green-dim);border-top:1px solid var(--green-dim);border-bottom:1px solid var(--green-dim);padding:5px 0;margin-bottom:18px;letter-spacing:1px}
+.lead{font-size:15px;color:#cdd6c0;line-height:1.6;margin-bottom:14px}
+.drop{float:left;font-size:54px;line-height:.76;color:var(--amber-bright);padding:3px 7px 0 0;font-family:var(--mono)}
+p{margin-bottom:12px;font-size:14px;line-height:1.62}
+.sectlabel{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--amber);opacity:.7;margin-bottom:4px}
+h2{font-family:var(--mono);font-size:15px;color:var(--green);font-weight:bold;margin:34px 0 8px;letter-spacing:.5px;border-bottom:1px solid var(--green-dim);padding-bottom:7px}
 h2::before{content:"> ";color:var(--green-bright)}
-h3{
-  font-family:var(--mono);font-size:12px;color:var(--green-bright);
-  font-weight:bold;margin:18px 0 6px;
-}
+h3{font-family:var(--mono);font-size:12.5px;color:var(--green-bright);font-weight:bold;margin:20px 0 5px}
 em{color:var(--yellow-bright);font-style:italic}
 .tag{color:var(--green);font-family:var(--mono);font-size:12px}
-.pull{
-  border-left:3px solid var(--green);padding-left:14px;margin:20px 0;
-  color:var(--yellow-bright);font-size:14px;font-style:italic;line-height:1.45;
-}
-.dim{color:var(--text-dim);font-size:12px;font-style:italic;margin-bottom:10px}
-
-/* ── SVG DIAGRAMS ── */
-.diagram{margin:18px 0;border:1px solid var(--green-dim)}
+.pull{border-left:3px solid var(--green);padding-left:14px;margin:20px 0;color:var(--yellow-bright);font-size:15px;font-style:italic;line-height:1.45}
+.dim{color:var(--text-dim);font-size:12px;font-style:italic;margin-bottom:8px}
+/* diagram wrapper */
+.diagram{margin:18px 0;border:1px solid var(--green-dim);position:relative;overflow:hidden;background:#020c05}
 .diagram svg{width:100%;height:auto;display:block}
-.diagram-cap{
-  font-family:var(--mono);font-size:9px;color:var(--text-dim);
-  padding:6px 10px;border-top:1px solid var(--green-dim);
-  background:var(--bg3);line-height:1.5;
-}
-
-/* ── AKTA CARDS ── */
-.akta{border:1px solid;margin-bottom:14px;background:var(--bg3)}
-.akta.green{border-color:var(--green-dim)}
-.akta.red{border-color:#6a2020}
-.akta.yellow{border-color:#6a5a10}
-.akta.blue{border-color:#204060}
-.akta-hdr{
-  font-family:var(--mono);font-size:11px;font-weight:bold;
-  padding:7px 12px;border-bottom:1px solid;
-  display:flex;justify-content:space-between;align-items:center;
-}
-.akta.green .akta-hdr{color:var(--green-bright);border-color:var(--green-dim)}
-.akta.red   .akta-hdr{color:var(--red-bright);border-color:#6a2020}
-.akta.yellow .akta-hdr{color:var(--yellow-bright);border-color:#6a5a10}
-.akta.blue  .akta-hdr{color:var(--blue-bright);border-color:#204060}
-.akta-traits{
-  font-family:var(--mono);font-size:10px;line-height:1.8;
-  padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.04);
-}
-.t-g{color:var(--green)}
-.t-r{color:var(--red)}
-.t-y{color:var(--yellow)}
-.t-b{color:var(--blue)}
-.akta p{padding:8px 12px 10px;font-size:12.5px;margin:0;line-height:1.55}
-
-/* ── ITEM CARDS ── */
-.icard{
-  display:flex;gap:12px;align-items:flex-start;
-  border:1px solid var(--green-dim);padding:10px;
-  background:var(--bg3);margin-bottom:12px;
-}
-.icard-img{
-  width:80px;flex-shrink:0;border:1px solid var(--green-dim);
-  background:#020c05;
-}
-.icard-img svg{width:80px;height:auto;display:block}
-.icard-txt h3{margin:0 0 4px;font-size:11px}
-.icard-txt p{font-size:12px;margin:0;line-height:1.5}
-
-/* ── SPEC BOX ── */
-.specbox{border:1px solid var(--green-dim);background:var(--bg3);margin-top:20px}
-.spec-title{
-  font-family:var(--mono);font-size:10px;letter-spacing:2px;
-  color:var(--green);padding:8px 12px;border-bottom:1px solid var(--green-dim);
-  background:#031208;
-}
-.specrow{display:flex;padding:6px 12px;border-bottom:1px dotted #14331f;gap:10px}
-.specrow:last-child{border-bottom:none}
-.specrow .k{
-  font-family:var(--mono);font-size:9px;color:var(--green);
-  width:90px;flex-shrink:0;line-height:1.5;padding-top:1px;
-}
-.specrow .v{font-size:12px;color:var(--text);line-height:1.5}
-
-/* ── CLOSING SCREEN ── */
-.closing{
-  padding:40px 22px 80px;text-align:center;
-  border-top:1px solid var(--green-dim);margin-top:40px;
-}
-.big-pull{
-  font-size:18px;color:var(--yellow-bright);font-style:italic;
-  line-height:1.4;margin:24px 0;
-}
-
-/* ── MECHANIC ITEMS ── */
-.mech{
-  border-left:2px solid var(--green-dim);padding:4px 0 4px 14px;
-  margin-bottom:18px;
-}
+.diagram.warm{border-color:#5a3010}
+.dcap{font-family:var(--mono);font-size:9px;color:var(--text-dim);padding:7px 11px;border-top:1px solid var(--green-dim);background:var(--bg3);line-height:1.5}
+.diagram.warm .dcap{border-color:#5a3010;color:#b87a3a}
+/* mechanic blocks */
+.mech{border-left:2px solid var(--green-dim);padding:6px 0 6px 14px;margin-bottom:16px}
 .mech h3{margin:0 0 4px}
 .mech p{margin:0;font-size:13px}
-
-/* ── ANIMATED MAP: pulsing cordon ── */
-@keyframes pulse-cordon{
-  0%,100%{stroke-opacity:.75;stroke-width:2.5}
-  50%{stroke-opacity:1;stroke-width:3.5}
-}
-@keyframes blink-checkpoint{
-  0%,100%{opacity:.8}50%{opacity:.2}
-}
-@keyframes glow-base{
-  0%,100%{filter:drop-shadow(0 0 2px #5dff9a)}
-  50%{filter:drop-shadow(0 0 8px #5dff9a)}
-}
-/* Will be applied via class added by JS after reveal */
-.diagram.animating .cordon-path{animation:pulse-cordon 3s ease-in-out infinite}
-.diagram.animating .checkpoint{animation:blink-checkpoint 1.8s ease-in-out infinite}
-.diagram.animating .base-glow{animation:glow-base 2.5s ease-in-out infinite}
-
-/* ── ANIMATED LOOP: arrows march ── */
-@keyframes march{
-  0%{stroke-dashoffset:20}100%{stroke-dashoffset:0}
-}
-.diagram.animating .loop-arrow{
-  stroke-dasharray:6 4;animation:march .8s linear infinite
-}
-
-/* ── ANIMATED CURFEW: bar fills ── */
-@keyframes gauge-scan{
-  0%{clip-path:inset(0 100% 0 0)}
-  100%{clip-path:inset(0 0% 0 0)}
-}
-.diagram.animating .gauge-fill{
-  animation:gauge-scan 2s cubic-bezier(.4,0,.2,1) forwards
-}
-
-/* ── ANIMATED LIGHT: eyes blink, beam sweeps ── */
-@keyframes eye-blink{
-  0%,90%,100%{opacity:.9}95%{opacity:.1}
-}
-@keyframes beam-pulse{
-  0%,100%{opacity:.55}50%{opacity:.85}
-}
-.diagram.animating .eye-dot{animation:eye-blink 3s ease-in-out infinite}
-.diagram.animating .light-beam{animation:beam-pulse 2s ease-in-out infinite}
-
-/* ── TYPING CURSOR ── */
+.mech .ml{font-family:var(--mono);font-size:10px;color:var(--amber-bright);opacity:.8;margin-top:4px;display:block}
+/* dossier card */
+.dcard{border:1px solid var(--green-dim);margin-bottom:16px;background:var(--bg3);overflow:hidden}
+.dcard.red{border-color:#6a2020}.dcard.yellow{border-color:#6a5a10}.dcard.blue{border-color:#204060}
+.dcard svg{width:100%;height:auto;display:block;border-bottom:1px solid rgba(255,255,255,.05)}
+.dcard .body{padding:10px 13px 13px}
+.dcard h3{margin:0 0 5px}
+.dcard p{font-size:12.5px;margin:0;line-height:1.5}
+.dcard .rule{font-family:var(--mono);font-size:10px;margin-top:7px;padding-top:7px;border-top:1px dotted #1f4a30;color:var(--amber-bright)}
+/* spec box */
+.specbox{border:1px solid var(--green-dim);background:var(--bg3);margin-top:20px}
+.spec-title{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--green);padding:9px 13px;border-bottom:1px solid var(--green-dim);background:#031208}
+.specrow{display:flex;padding:7px 13px;border-bottom:1px dotted #14331f;gap:10px}
+.specrow:last-child{border-bottom:none}
+.specrow .k{font-family:var(--mono);font-size:9px;color:var(--green);width:96px;flex-shrink:0;line-height:1.5;padding-top:1px}
+.specrow .v{font-size:12px;color:var(--text);line-height:1.5}
+/* data strip */
+.datastrip{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.stat{flex:1;min-width:90px;border:1px solid var(--green-dim);background:var(--bg3);padding:8px 10px;text-align:center}
+.stat .n{font-family:var(--mono);font-size:22px;color:var(--amber-bright);font-weight:bold;display:block;line-height:1.1}
+.stat .l{font-family:var(--mono);font-size:8px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;margin-top:3px;display:block}
+/* table */
+.ttable{width:100%;border-collapse:collapse;margin:14px 0;font-family:var(--mono);font-size:10.5px}
+.ttable th{color:var(--green);text-align:left;padding:6px 8px;border-bottom:1px solid var(--green-dim);font-size:9px;letter-spacing:1px}
+.ttable td{padding:6px 8px;border-bottom:1px dotted #14331f;color:var(--text);vertical-align:top}
+.ttable td:first-child{color:var(--amber-bright);white-space:nowrap}
+.divider{margin:34px 0 0;border:none;border-top:1px solid var(--green-dim);opacity:.35}
+.closing{padding:42px 20px 76px;text-align:center;border-top:1px solid var(--green-dim);margin-top:38px}
+.big-pull{font-size:19px;color:var(--yellow-bright);font-style:italic;line-height:1.4;margin:24px 0}
+.cursor{display:inline-block;width:2px;height:1em;background:var(--green);vertical-align:text-bottom;animation:cursor-blink .8s step-end infinite}
 @keyframes cursor-blink{0%,100%{opacity:1}50%{opacity:0}}
-.cursor{display:inline-block;width:2px;height:1em;background:var(--green);
-  vertical-align:text-bottom;animation:cursor-blink .8s step-end infinite}
+/* animation hooks injected into svgs */
+.diagram.animating .wd-pulse,.diagram.animating .cf-needle{transform-origin:center}
+@keyframes pulsate{0%,100%{opacity:.5}50%{opacity:1}}
+.diagram.animating [class*="pulse"]{animation:pulsate 2.6s ease-in-out infinite}
+@keyframes blink{0%,88%,100%{opacity:.9}94%{opacity:.15}}
+.diagram.animating [class*="-eye"]{animation:blink 3s ease-in-out infinite}
+@keyframes beampulse{0%,100%{opacity:.5}50%{opacity:.85}}
+.diagram.animating [class*="-beam"],.diagram.animating [class*="lt-beam"]{animation:beampulse 2.2s ease-in-out infinite}
+@keyframes march{to{stroke-dashoffset:-22}}
+.diagram.animating [class*="-arrow"]{stroke-dasharray:7 5;animation:march 1s linear infinite}
+@keyframes meterfill{from{width:0}}
+.diagram.animating .dt-meter{animation:meterfill 1.6s ease-out}
+@keyframes wave{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+.diagram.animating [class*="ds-wave"] path{animation:wave 2s ease-in-out infinite}
 
-/* ── HOVER EFFECTS ── */
-.akta{transition:border-color .2s,background .2s}
-.akta:hover{background:#0a1a0c}
-.akta.red:hover{background:#120808}
-.akta.yellow:hover{background:#120f04}
-.akta.blue:hover{background:#040c18}
+/* ════════════════════════════════════════
+   DESKTOP RESPONSIVE — ≥ 768px
+   ════════════════════════════════════════ */
+@media (min-width: 768px) {
 
-/* ── SECTION DIVIDER ── */
-.divider{
-  margin:32px 0 0;
-  border:none;border-top:1px solid var(--green-dim);opacity:.4;
+  /* ── LAYOUT CONTAINER ── */
+  body {
+    max-width: 1140px;
+    font-size: 17px;
+  }
+
+  .section {
+    padding: 64px 60px 0;
+  }
+  .section:last-child { padding-bottom: 80px; }
+  .closing { padding: 60px 60px 100px; }
+
+  /* ── HERO ── */
+  h1 {
+    font-size: clamp(40px, 4.5vw, 64px);
+    max-width: 760px;
+  }
+  .subtitle { font-size: 14px; }
+  .byline   { font-size: 10px; letter-spacing: 1.5px; }
+  .lead     { font-size: 18px; max-width: 780px; }
+  .drop     { font-size: 76px; }
+
+  /* hero: diagram + datastrip side by side */
+  .hero-layout {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 28px;
+    align-items: start;
+  }
+  .hero-layout .diagram { margin: 0; }
+  .hero-layout .datastrip {
+    flex-direction: column;
+    margin: 0;
+    gap: 10px;
+  }
+  .hero-layout .stat .n { font-size: 30px; }
+  .hero-layout .stat .l { font-size: 9px; }
+
+  /* ── BODY COPY ── */
+  p { font-size: 16px; }
+  .dim { font-size: 14px; }
+  h2 { font-size: 18px; margin: 44px 0 12px; }
+  h3 { font-size: 14px; }
+  .kicker { font-size: 11px; }
+  .sectlabel { font-size: 11px; }
+  .pull { font-size: 18px; padding-left: 20px; }
+  .big-pull { font-size: 26px; }
+
+  /* ── MECHANIC BLOCKS: 2-column grid ── */
+  .mech-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 36px;
+  }
+  .mech { margin-bottom: 22px; }
+  .mech p { font-size: 15px; }
+  .mech h3 { font-size: 13px; }
+
+  /* ── DOSSIER CARDS: 2-per-row ── */
+  .dcard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .dcard-grid .dcard { margin-bottom: 0; }
+  .dcard .body p { font-size: 14px; }
+  .dcard h3 { font-size: 13px; }
+  .dcard .rule { font-size: 11px; }
+
+  /* ── DIAGRAMS ── */
+  .diagram { margin: 24px 0; }
+  .dcap { font-size: 11px; padding: 9px 14px; }
+
+  /* ── TABLES ── */
+  .ttable { font-size: 13px; }
+  .ttable th { font-size: 11px; }
+  .ttable td { padding: 8px 10px; }
+
+  /* ── SPEC BOX ── */
+  .specrow .k { width: 140px; font-size: 11px; }
+  .specrow .v { font-size: 14px; }
+  .specrow   { padding: 9px 16px; }
+  .spec-title { font-size: 12px; letter-spacing: 3px; padding: 11px 16px; }
+
+  /* ── DATASTRIP (standalone, outside hero) ── */
+  .datastrip:not(.hero-layout .datastrip) {
+    gap: 12px;
+  }
+  .stat .n { font-size: 28px; }
+  .stat .l { font-size: 9px; }
+  .stat { padding: 12px 16px; }
+
+  /* ── DIVIDER ── */
+  .divider { margin: 48px 0 0; }
+
+  /* ── CQC / DETECT / LIGHT side-by-side within a section ── */
+  .two-diag {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .two-diag .diagram { margin: 0; }
 }
-</style>
-</head>
-<body>
 
-<!-- ══ HERO ══ -->
+/* ── VERY WIDE ── */
+@media (min-width: 1200px) {
+  body { font-size: 18px; }
+  .section { padding: 72px 80px 0; }
+  h1 { font-size: 72px; }
+}
+</style></head><body>
 <div class="section reveal">
-  <div class="kicker">Zapowiedź // Projekt w produkcji // Twórca solowy</div>
-  <h1>Coś po drugiej stronie sygnału</h1>
-  <span class="subtitle">słowiański horror + taktyczny shooter survivalowy</span>
-  <div class="byline">PIERWSZE WRAŻENIA // WERSJA PROTOTYPOWA // PC (GODOT 4)</div>
-  <p class="lead"><span class="drop">W</span>schodni blok, rok 1986. Gdzieś na południu wojsko otoczyło kordonem obszar wielkości powiatu — i nie zamierza ani wejść głębiej, ani się wycofać. Mieszkańcy zostali ewakuowani. Albo zniknęli. Nocami słychać rzeczy, których żaden wojskowy raport nie opisuje w kategorii zagrożeń — bo nie ma dla nich słów w żadnym regulaminie. Starsze nazwy są — tylko że nikt przez ostatnie sto lat nie brał ich poważnie. Okazuje się, że może należało.</p>
-  <p>Ty wchodzisz tam po raz kolejny. Świat na zewnątrz dawno przestał próbować — ale Ty masz jeszcze powód, żeby wrócić.</p>
+<div class="kicker">Zapowiedź // Projekt w produkcji // Twórca solowy</div>
+<h1>Coś po drugiej stronie sygnału</h1>
+<span class="subtitle">słowiański horror + taktyczny shooter survivalowy</span>
+<div class="byline">PIERWSZE WRAŻENIA // WERSJA PROTOTYPOWA // PC (GODOT 4) // SEKTOR-7</div>
+<p class="lead"><span class="drop">W</span>schodni blok, rok 1986. Gdzieś na południu wojsko otoczyło kordonem obszar wielkości powiatu — i nie zamierza ani wejść głębiej, ani się wycofać. Mieszkańcy zostali ewakuowani. Albo zniknęli. Nocami słychać rzeczy, których żaden wojskowy raport nie opisuje w kategorii zagrożeń — bo nie ma dla nich słów w żadnym regulaminie. Starsze nazwy są — tylko że nikt przez ostatnie sto lat nie brał ich poważnie. Okazuje się, że może należało.</p>
+<p>Ty wchodzisz tam po raz kolejny. Świat na zewnątrz dawno przestał próbować — ale Ty masz jeszcze powód, żeby wrócić.</p>
+<div class="hero-layout"><div class="diagram warm"><svg style="width:100%;height:auto;display:block" viewBox="0 0 960 720" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="w_wd-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#190c02"/><stop offset="55%" stop-color="#0c0601"/><stop offset="100%" stop-color="#070300"/>
+  </linearGradient>
+  <radialGradient id="w_wd-vig" cx="50%" cy="50%" r="74%">
+    <stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <filter id="w_wd-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="w_wd-glowsoft"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="w_wd-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 L0 0 0 30" fill="none" stroke="#ff7a1e" stroke-width="0.5" opacity="0.18"/></pattern>
+  <pattern id="w_wd-scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.16"/></pattern>
+</defs>
+<rect width="960" height="720" fill="url(#w_wd-bg)"/><rect width="960" height="720" fill="url(#w_wd-grid)"/><path d="M14 40 L14 14 L40 14" stroke="#ff7a1e" stroke-width="2.5" fill="none" filter="url(#w_wd-glow)"/><path d="M946 40 L946 14 L920 14" stroke="#ff7a1e" stroke-width="2.5" fill="none" filter="url(#w_wd-glow)"/><path d="M14 680 L14 706 L40 706" stroke="#ff7a1e" stroke-width="2.5" fill="none" filter="url(#w_wd-glow)"/><path d="M946 680 L946 706 L920 706" stroke="#ff7a1e" stroke-width="2.5" fill="none" filter="url(#w_wd-glow)"/>
+<text x="34" y="50" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="20" font-weight="bold" filter="url(#w_wd-glow)">/NV/STREFA_IZOLACJI_</text>
+<text x="926" y="50" fill="#ff7a1e" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="end" opacity="0.85">SEKTOR-7 // BUD 0.2.0</text>
+<rect x="34" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="60" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="86" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="112" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="138" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="164" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="190" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="216" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="242" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="268" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="294" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="320" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="346" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="372" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="398" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="424" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="450" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="476" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="502" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="528" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="554" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/><rect x="580" y="60" width="16" height="5" fill="#ff7a1e" opacity="0.7"/>
+<g stroke="#ff7a1e" stroke-width="0.7" opacity="0.38" filter="url(#w_wd-glow)"><line x1="300" y1="330" x2="-40" y2="500"/><line x1="300" y1="330" x2="640" y2="500"/><line x1="317" y1="338" x2="-23" y2="508"/><line x1="283" y1="338" x2="623" y2="508"/><line x1="334" y1="347" x2="-6" y2="517"/><line x1="266" y1="347" x2="606" y2="517"/><line x1="351" y1="356" x2="11" y2="526"/><line x1="249" y1="356" x2="589" y2="526"/><line x1="368" y1="364" x2="28" y2="534"/><line x1="232" y1="364" x2="572" y2="534"/><line x1="385" y1="372" x2="45" y2="542"/><line x1="215" y1="372" x2="555" y2="542"/><line x1="402" y1="381" x2="62" y2="551"/><line x1="198" y1="381" x2="538" y2="551"/><line x1="419" y1="390" x2="79" y2="560"/><line x1="181" y1="390" x2="521" y2="560"/><line x1="436" y1="398" x2="96" y2="568"/><line x1="164" y1="398" x2="504" y2="568"/><line x1="453" y1="406" x2="113" y2="576"/><line x1="147" y1="406" x2="487" y2="576"/><line x1="470" y1="415" x2="130" y2="585"/><line x1="130" y1="415" x2="470" y2="585"/><line x1="487" y1="424" x2="147" y2="594"/><line x1="113" y1="424" x2="453" y2="594"/><line x1="504" y1="432" x2="164" y2="602"/><line x1="96" y1="432" x2="436" y2="602"/><line x1="521" y1="440" x2="181" y2="610"/><line x1="79" y1="440" x2="419" y2="610"/><line x1="538" y1="449" x2="198" y2="619"/><line x1="62" y1="449" x2="402" y2="619"/><line x1="555" y1="458" x2="215" y2="628"/><line x1="45" y1="458" x2="385" y2="628"/><line x1="572" y1="466" x2="232" y2="636"/><line x1="28" y1="466" x2="368" y2="636"/><line x1="589" y1="474" x2="249" y2="644"/><line x1="11" y1="474" x2="351" y2="644"/><line x1="606" y1="483" x2="266" y2="653"/><line x1="-6" y1="483" x2="334" y2="653"/><line x1="623" y1="492" x2="283" y2="662"/><line x1="-23" y1="492" x2="317" y2="662"/><line x1="640" y1="500" x2="300" y2="670"/><line x1="-40" y1="500" x2="300" y2="670"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="266,381 300,398 300,383 266,366" fill="#ff5a14" fill-opacity="0.08"/><polygon points="300,349 334,366 300,383 266,366" fill="#ffd24a" fill-opacity="0.09"/><line x1="300" y1="364" x2="300" y2="349"/><line x1="334" y1="381" x2="334" y2="366"/><line x1="300" y1="398" x2="300" y2="383"/><line x1="266" y1="381" x2="266" y2="366"/><polyline points="300,349 334,366 300,383 266,366 300,349"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="317,406 351,424 351,413 317,396" fill="#ff5a14" fill-opacity="0.08"/><polygon points="351,379 385,396 351,413 317,396" fill="#ffd24a" fill-opacity="0.09"/><line x1="351" y1="390" x2="351" y2="379"/><line x1="385" y1="406" x2="385" y2="396"/><line x1="351" y1="424" x2="351" y2="413"/><line x1="317" y1="406" x2="317" y2="396"/><polyline points="351,379 385,396 351,413 317,396 351,379"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="232,415 266,432 266,423 232,406" fill="#ff5a14" fill-opacity="0.08"/><polygon points="266,389 300,406 266,423 232,406" fill="#ffd24a" fill-opacity="0.09"/><line x1="266" y1="398" x2="266" y2="389"/><line x1="300" y1="415" x2="300" y2="406"/><line x1="266" y1="432" x2="266" y2="423"/><line x1="232" y1="415" x2="232" y2="406"/><polyline points="266,389 300,406 266,423 232,406 266,389"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="368,432 402,449 402,432 368,415" fill="#ff5a14" fill-opacity="0.08"/><polygon points="402,398 436,415 402,432 368,415" fill="#ffd24a" fill-opacity="0.09"/><line x1="402" y1="415" x2="402" y2="398"/><line x1="436" y1="432" x2="436" y2="415"/><line x1="402" y1="449" x2="402" y2="432"/><line x1="368" y1="432" x2="368" y2="415"/><polyline points="402,398 436,415 402,432 368,415 402,398"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="164,432 198,449 198,443 164,426" fill="#ff5a14" fill-opacity="0.08"/><polygon points="198,409 232,426 198,443 164,426" fill="#ffd24a" fill-opacity="0.09"/><line x1="198" y1="415" x2="198" y2="409"/><line x1="232" y1="432" x2="232" y2="426"/><line x1="198" y1="449" x2="198" y2="443"/><line x1="164" y1="432" x2="164" y2="426"/><polyline points="198,409 232,426 198,443 164,426 198,409"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="283,440 317,458 317,444 283,427" fill="#ff5a14" fill-opacity="0.08"/><polygon points="317,410 351,427 317,444 283,427" fill="#ffd24a" fill-opacity="0.09"/><line x1="317" y1="424" x2="317" y2="410"/><line x1="351" y1="440" x2="351" y2="427"/><line x1="317" y1="458" x2="317" y2="444"/><line x1="283" y1="440" x2="283" y2="427"/><polyline points="317,410 351,427 317,444 283,427 317,410"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="215,458 249,474 249,463 215,446" fill="#ff5a14" fill-opacity="0.08"/><polygon points="249,429 283,446 249,463 215,446" fill="#ffd24a" fill-opacity="0.09"/><line x1="249" y1="440" x2="249" y2="429"/><line x1="283" y1="458" x2="283" y2="446"/><line x1="249" y1="474" x2="249" y2="463"/><line x1="215" y1="458" x2="215" y2="446"/><polyline points="249,429 283,446 249,463 215,446 249,429"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="402,466 436,483 436,475 402,458" fill="#ff5a14" fill-opacity="0.08"/><polygon points="436,441 470,458 436,475 402,458" fill="#ffd24a" fill-opacity="0.09"/><line x1="436" y1="449" x2="436" y2="441"/><line x1="470" y1="466" x2="470" y2="458"/><line x1="436" y1="483" x2="436" y2="475"/><line x1="402" y1="466" x2="402" y2="458"/><polyline points="436,441 470,458 436,475 402,458 436,441"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="130,466 164,483 164,477 130,460" fill="#ff5a14" fill-opacity="0.08"/><polygon points="164,443 198,460 164,477 130,460" fill="#ffd24a" fill-opacity="0.09"/><line x1="164" y1="449" x2="164" y2="443"/><line x1="198" y1="466" x2="198" y2="460"/><line x1="164" y1="483" x2="164" y2="477"/><line x1="130" y1="466" x2="130" y2="460"/><polyline points="164,443 198,460 164,477 130,460 164,443"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="470,483 504,500 504,487 470,470" fill="#ff5a14" fill-opacity="0.08"/><polygon points="504,453 538,470 504,487 470,470" fill="#ffd24a" fill-opacity="0.09"/><line x1="504" y1="466" x2="504" y2="453"/><line x1="538" y1="483" x2="538" y2="470"/><line x1="504" y1="500" x2="504" y2="487"/><line x1="470" y1="483" x2="470" y2="470"/><polyline points="504,453 538,470 504,487 470,470 504,453"/></g>
+<g stroke="#ffd24a" stroke-width="2.2" fill="none" opacity="1" filter="url(#w_wd-glow)"><polygon points="308,479 334,492 334,468 308,455" fill="#ff5a14" fill-opacity="0.08"/><polygon points="334,442 360,455 334,468 308,455" fill="#ffd24a" fill-opacity="0.09"/><line x1="334" y1="466" x2="334" y2="442"/><line x1="360" y1="479" x2="360" y2="455"/><line x1="334" y1="492" x2="334" y2="468"/><line x1="308" y1="479" x2="308" y2="455"/><polyline points="334,442 360,455 334,468 308,455 334,442"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="181,492 215,508 215,500 181,483" fill="#ff5a14" fill-opacity="0.08"/><polygon points="215,466 249,483 215,500 181,483" fill="#ffd24a" fill-opacity="0.09"/><line x1="215" y1="474" x2="215" y2="466"/><line x1="249" y1="492" x2="249" y2="483"/><line x1="215" y1="508" x2="215" y2="500"/><line x1="181" y1="492" x2="181" y2="483"/><polyline points="215,466 249,483 215,500 181,483 215,466"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="402,500 436,517 436,510 402,493" fill="#ff5a14" fill-opacity="0.08"/><polygon points="436,476 470,493 436,510 402,493" fill="#ffd24a" fill-opacity="0.09"/><line x1="436" y1="483" x2="436" y2="476"/><line x1="470" y1="500" x2="470" y2="493"/><line x1="436" y1="517" x2="436" y2="510"/><line x1="402" y1="500" x2="402" y2="493"/><polyline points="436,476 470,493 436,510 402,493 436,476"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="104,496 138,513 138,508 104,491" fill="#ff5a14" fill-opacity="0.08"/><polygon points="130,478 164,495 138,508 104,491" fill="#ffd24a" fill-opacity="0.09"/><line x1="130" y1="483" x2="130" y2="478"/><line x1="164" y1="500" x2="164" y2="495"/><line x1="138" y1="513" x2="138" y2="508"/><line x1="104" y1="496" x2="104" y2="491"/><polyline points="130,478 164,495 138,508 104,491 130,478"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="334,517 368,534 368,528 334,511" fill="#ff5a14" fill-opacity="0.08"/><polygon points="368,494 402,511 368,528 334,511" fill="#ffd24a" fill-opacity="0.09"/><line x1="368" y1="500" x2="368" y2="494"/><line x1="402" y1="517" x2="402" y2="511"/><line x1="368" y1="534" x2="368" y2="528"/><line x1="334" y1="517" x2="334" y2="511"/><polyline points="368,494 402,511 368,528 334,511 368,494"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="232,517 266,534 266,528 232,511" fill="#ff5a14" fill-opacity="0.08"/><polygon points="266,494 300,511 266,528 232,511" fill="#ffd24a" fill-opacity="0.09"/><line x1="266" y1="500" x2="266" y2="494"/><line x1="300" y1="517" x2="300" y2="511"/><line x1="266" y1="534" x2="266" y2="528"/><line x1="232" y1="517" x2="232" y2="511"/><polyline points="266,494 300,511 266,528 232,511 266,494"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="428,521 453,534 453,523 428,510" fill="#ff5a14" fill-opacity="0.08"/><polygon points="453,497 478,510 453,523 428,510" fill="#ffd24a" fill-opacity="0.09"/><line x1="453" y1="508" x2="453" y2="497"/><line x1="478" y1="521" x2="478" y2="510"/><line x1="453" y1="534" x2="453" y2="523"/><line x1="428" y1="521" x2="428" y2="510"/><polyline points="453,497 478,510 453,523 428,510 453,497"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="147,526 181,542 181,536 147,519" fill="#ff5a14" fill-opacity="0.08"/><polygon points="181,502 215,519 181,536 147,519" fill="#ffd24a" fill-opacity="0.09"/><line x1="181" y1="508" x2="181" y2="502"/><line x1="215" y1="526" x2="215" y2="519"/><line x1="181" y1="542" x2="181" y2="536"/><line x1="147" y1="526" x2="147" y2="519"/><polyline points="181,502 215,519 181,536 147,519 181,502"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="88,521 113,534 113,530 88,518" fill="#ff5a14" fill-opacity="0.08"/><polygon points="113,505 138,518 113,530 88,518" fill="#ffd24a" fill-opacity="0.09"/><line x1="113" y1="508" x2="113" y2="505"/><line x1="138" y1="521" x2="138" y2="518"/><line x1="113" y1="534" x2="113" y2="530"/><line x1="88" y1="521" x2="88" y2="518"/><polyline points="113,505 138,518 113,530 88,518 113,505"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="283,542 317,560 317,554 283,537" fill="#ff5a14" fill-opacity="0.08"/><polygon points="317,520 351,537 317,554 283,537" fill="#ffd24a" fill-opacity="0.09"/><line x1="317" y1="526" x2="317" y2="520"/><line x1="351" y1="542" x2="351" y2="537"/><line x1="317" y1="560" x2="317" y2="554"/><line x1="283" y1="542" x2="283" y2="537"/><polyline points="317,520 351,537 317,554 283,537 317,520"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="368,551 402,568 402,559 368,542" fill="#ff5a14" fill-opacity="0.08"/><polygon points="402,525 436,542 402,559 368,542" fill="#ffd24a" fill-opacity="0.09"/><line x1="402" y1="534" x2="402" y2="525"/><line x1="436" y1="551" x2="436" y2="542"/><line x1="402" y1="568" x2="402" y2="559"/><line x1="368" y1="551" x2="368" y2="542"/><polyline points="402,525 436,542 402,559 368,542 402,525"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="206,547 240,564 240,559 206,542" fill="#ff5a14" fill-opacity="0.08"/><polygon points="232,529 266,546 240,559 206,542" fill="#ffd24a" fill-opacity="0.09"/><line x1="232" y1="534" x2="232" y2="529"/><line x1="266" y1="551" x2="266" y2="546"/><line x1="240" y1="564" x2="240" y2="559"/><line x1="206" y1="547" x2="206" y2="542"/><polyline points="232,529 266,546 240,559 206,542 232,529"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="156,555 181,568 181,563 156,551" fill="#ff5a14" fill-opacity="0.08"/><polygon points="181,538 206,551 181,563 156,551" fill="#ffd24a" fill-opacity="0.09"/><line x1="181" y1="542" x2="181" y2="538"/><line x1="206" y1="555" x2="206" y2="551"/><line x1="181" y1="568" x2="181" y2="563"/><line x1="156" y1="555" x2="156" y2="551"/><polyline points="181,538 206,551 181,563 156,551 181,538"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="326,572 351,585 351,578 326,565" fill="#ff5a14" fill-opacity="0.08"/><polygon points="351,552 376,565 351,578 326,565" fill="#ffd24a" fill-opacity="0.09"/><line x1="351" y1="560" x2="351" y2="552"/><line x1="376" y1="572" x2="376" y2="565"/><line x1="351" y1="585" x2="351" y2="578"/><line x1="326" y1="572" x2="326" y2="565"/><polyline points="351,552 376,565 351,578 326,565 351,552"/></g>
+<g stroke="#ff7a1e" stroke-width="1.5" fill="none" opacity="0.95" filter="url(#w_wd-glow)"><polygon points="258,572 283,585 283,579 258,567" fill="#ff5a14" fill-opacity="0.08"/><polygon points="283,554 308,567 283,579 258,567" fill="#ffd24a" fill-opacity="0.09"/><line x1="283" y1="560" x2="283" y2="554"/><line x1="308" y1="572" x2="308" y2="567"/><line x1="283" y1="585" x2="283" y2="579"/><line x1="258" y1="572" x2="258" y2="567"/><polyline points="283,554 308,567 283,579 258,567 283,554"/></g>
+<ellipse cx="334" cy="479" rx="34" ry="17" fill="none" stroke="#ffd24a" stroke-width="2" opacity="0.85" filter="url(#w_wd-glowsoft)" class="wd-pulse"/>
+<g filter="url(#w_wd-glow)" font-family="DejaVu Sans Mono, monospace">
+<line x1="334" y1="449" x2="424" y2="409" stroke="#ffd24a" stroke-width="1.3"/>
+<line x1="424" y1="409" x2="484" y2="409" stroke="#ffd24a" stroke-width="1.3"/>
+<text x="490" y="413" fill="#ffd24a" font-size="12">CEL / EKSTRAKCJA</text>
+</g>
+<g filter="url(#w_wd-glow)"><line x1="60" y1="600" x2="440" y2="600" stroke="#ff7a1e" stroke-width="1.5"/><line x1="60" y1="592" x2="60" y2="600" stroke="#ff7a1e" stroke-width="1.2"/><text x="60" y="588" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="10" text-anchor="middle">0</text><line x1="123" y1="592" x2="123" y2="600" stroke="#ff7a1e" stroke-width="1.2"/><text x="123" y="588" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="10" text-anchor="middle">5</text><line x1="187" y1="592" x2="187" y2="600" stroke="#ff7a1e" stroke-width="1.2"/><text x="187" y="588" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="10" text-anchor="middle">10</text><line x1="250" y1="592" x2="250" y2="600" stroke="#ff7a1e" stroke-width="1.2"/><text x="250" y="588" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="10" text-anchor="middle">15</text><line x1="313" y1="592" x2="313" y2="600" stroke="#ff7a1e" stroke-width="1.2"/><text x="313" y="588" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="10" text-anchor="middle">20</text><line x1="377" y1="592" x2="377" y2="600" stroke="#ff7a1e" stroke-width="1.2"/><text x="377" y="588" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="10" text-anchor="middle">25</text><line x1="440" y1="592" x2="440" y2="600" stroke="#ff7a1e" stroke-width="1.2"/><text x="440" y="588" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="10" text-anchor="middle">30</text><polygon points="296,604 289,615 303,615" fill="#ffd24a"/></g>
+<text x="250" y="630" fill="#ff7a1e" font-family="DejaVu Sans Mono, monospace" font-size="10" text-anchor="middle" opacity="0.8">SKALA :: ~40 KM // GŁĘBOKOŚĆ STREFY</text>
+<g font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#ff7a1e" opacity="0.7">
+<text x="40" y="120">02_LANDFORM/STREFA</text>
+<text x="40" y="136">TWORZENIE_PLIKU</text>
+<text x="40" y="152">KOD_93EF322N19P-RV8</text>
+</g>
+<text x="600" y="108" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="13" font-weight="bold" filter="url(#w_wd-glow)">REJONY STREFY</text>
+<rect x="600" y="120" width="320" height="48" fill="none" stroke="#ffd24a" stroke-width="1.5" opacity="0.85" filter="url(#w_wd-glow)"/>
+<rect x="608" y="128" width="32" height="32" fill="none" stroke="#ffd24a" stroke-width="1.3"/>
+<path d="M624 134 L617 146 L631 146 Z M623 146 L623 152 L625 152 L625 146" fill="none" stroke="#ffd24a" stroke-width="1.3"/>
+<line x1="646" y1="144" x2="690" y2="144" stroke="#ffd24a" stroke-width="1.2" opacity="0.7"/>
+<text x="698" y="140" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="14" font-weight="bold">STREFA I</text>
+<text x="698" y="156" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="10" opacity="0.8">las — niskie ryzyko</text>
+<rect x="600" y="178" width="320" height="48" fill="none" stroke="#ff9a2a" stroke-width="1.5" opacity="0.85" filter="url(#w_wd-glow)"/>
+<rect x="608" y="186" width="32" height="32" fill="none" stroke="#ff9a2a" stroke-width="1.3"/>
+<path d="M616 210 L616 200 L624 193 L632 200 L632 210 Z" fill="none" stroke="#ff9a2a" stroke-width="1.3"/>
+<line x1="646" y1="202" x2="690" y2="202" stroke="#ff9a2a" stroke-width="1.2" opacity="0.7"/>
+<text x="698" y="198" fill="#ff9a2a" font-family="DejaVu Sans Mono, monospace" font-size="14" font-weight="bold">STREFA II</text>
+<text x="698" y="214" fill="#ff9a2a" font-family="DejaVu Sans Mono, monospace" font-size="10" opacity="0.8">wieś — średnie ryzyko</text>
+<rect x="600" y="236" width="320" height="48" fill="none" stroke="#ff5a3a" stroke-width="1.5" opacity="0.85" filter="url(#w_wd-glow)"/>
+<rect x="608" y="244" width="32" height="32" fill="none" stroke="#ff5a3a" stroke-width="1.3"/>
+<path d="M615 268 L615 256 L622 256 L622 251 L628 251 L628 262 L633 262 L633 268 Z" fill="none" stroke="#ff5a3a" stroke-width="1.3"/>
+<line x1="646" y1="260" x2="690" y2="260" stroke="#ff5a3a" stroke-width="1.2" opacity="0.7"/>
+<text x="698" y="256" fill="#ff5a3a" font-family="DejaVu Sans Mono, monospace" font-size="14" font-weight="bold">STREFA III</text>
+<text x="698" y="272" fill="#ff5a3a" font-family="DejaVu Sans Mono, monospace" font-size="10" opacity="0.8">miasto — wysokie ryzyko</text>
+<rect x="600" y="294" width="320" height="48" fill="none" stroke="#ff3a3a" stroke-width="1.5" opacity="0.85" filter="url(#w_wd-glow)"/>
+<rect x="608" y="302" width="32" height="32" fill="none" stroke="#ff3a3a" stroke-width="1.3"/>
+<circle cx="624" cy="316" r="7" fill="none" stroke="#ff3a3a" stroke-width="1.3"/><circle cx="621" cy="315" r="1.3" fill="#ff3a3a"/><circle cx="627" cy="315" r="1.3" fill="#ff3a3a"/><line x1="624" y1="323" x2="624" y2="327" stroke="#ff3a3a" stroke-width="1.3"/>
+<line x1="646" y1="318" x2="690" y2="318" stroke="#ff3a3a" stroke-width="1.2" opacity="0.7"/>
+<text x="698" y="314" fill="#ff3a3a" font-family="DejaVu Sans Mono, monospace" font-size="14" font-weight="bold">RDZEŃ</text>
+<text x="698" y="330" fill="#ff3a3a" font-family="DejaVu Sans Mono, monospace" font-size="10" opacity="0.8">??? — zakaz wstępu</text>
+<rect x="600" y="380" width="320" height="120" fill="none" stroke="#ff7a1e" stroke-width="1.5" opacity="0.8" filter="url(#w_wd-glow)"/>
+<text x="612" y="402" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="bold">ODNIESIENIE GEOGRAFICZNE</text>
+<g stroke="#ff7a1e" stroke-width="1.2" fill="none" opacity="0.7" filter="url(#w_wd-glow)">
+<path d="M630 435 q20 -15 45 -8 q15 5 10 25 q-20 12 -45 5 q-18 -8 -10 -22 Z"/>
+<path d="M710 430 q30 -10 55 5 q12 20 -8 35 q-35 8 -55 -10 q-10 -18 8 -30 Z"/>
+<rect x="695" y="442" width="8" height="8" fill="#ffd24a" stroke="none"/>
+</g>
+<text x="612" y="488" fill="#ff7a1e" font-family="DejaVu Sans Mono, monospace" font-size="9" opacity="0.7">USER: ARCAN_9022 // ID: #040/12</text>
+<rect x="600" y="520" width="320" height="120" fill="none" stroke="#ff7a1e" stroke-width="1.5" opacity="0.7" filter="url(#w_wd-glow)"/>
+<circle cx="890" cy="536" r="3" fill="none" stroke="#ff7a1e" stroke-width="1"/><circle cx="900" cy="536" r="3" fill="none" stroke="#ff7a1e" stroke-width="1"/><circle cx="910" cy="536" r="3" fill="none" stroke="#ff7a1e" stroke-width="1"/>
+<text x="614" y="558" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="10" opacity="0.85">var strefa = mapa.wybierz('sektor7');</text>
+<text x="614" y="575" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="10" opacity="0.85">for (var i=0; i&lt;rejony; i++) {</text>
+<text x="614" y="592" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="10" opacity="0.85">  spawn = strefa.zagrozenie[i];</text>
+<text x="614" y="609" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="10" opacity="0.85">  rozmiesc(spawn, kordon);</text>
+<text x="614" y="626" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="10" opacity="0.85">}</text>
+<text x="40" y="675" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="26" font-weight="bold" filter="url(#w_wd-glowsoft)">STREFA '86</text>
+<rect width="960" height="720" fill="url(#w_wd-scan)"/><rect width="960" height="720" fill="url(#w_wd-vig)"/>
+</svg><div class="dcap">MAPA OPERACYJNA :: SEKTOR-7 — strefa izolacji otoczona kordonem wojskowym. Trzy rejony o rosnącym poziomie zagrożenia, opuszczone osady, rdzeń objęty zakazem wstępu. Baza gracza na obrzeżach, przy starym węźle kolejowym.</div></div>
+<div class="datastrip">
+<div class="stat"><span class="n">1986</span><span class="l">rok zdarzenia</span></div>
+<div class="stat"><span class="n">3+1</span><span class="l">rejony strefy</span></div>
+<div class="stat"><span class="n">~6</span><span class="l">map docelowo</span></div></div>
 </div>
-
-<!-- ══ MAPA ══ -->
-<div class="section reveal">
-  <div class="term-frame">
-    <div class="term-header">
-      <span>MAPA OPERACYJNA :: SEKTOR-7</span>
-      <span class="badge">[ DOSTĘP: WARUNKOWY ]</span>
-    </div>
-    <div class="term-body diagram" id="diag-map">
-      <svg viewBox="0 0 820 520" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="map-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#03120a"/>
-      <stop offset="100%" stop-color="#010906"/>
-    </linearGradient>
-    <radialGradient id="map-vig" cx="50%" cy="50%" r="72%">
-      <stop offset="55%" stop-color="#000" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
-    </radialGradient>
-    <!-- terrain fills -->
-    <radialGradient id="map-dangerCore" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ff2a2a" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#ff2a2a" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="map-dangerMid" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ff8a1a" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#ff8a1a" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="map-dangerLow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffd83a" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#ffd83a" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="map-glow">
-      <feGaussianBlur stdDeviation="1.3" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <filter id="map-glowsoft">
-      <feGaussianBlur stdDeviation="2.5" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <filter id="map-glowred">
-      <feGaussianBlur stdDeviation="2.8" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <pattern id="map-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1a4a28" stroke-width="0.5" opacity="0.55"/>
-    </pattern>
-    <pattern id="map-scan" width="4" height="4" patternUnits="userSpaceOnUse">
-      <rect width="4" height="2" fill="#000" opacity="0.15"/>
-    </pattern>
-  </defs>
-
-  <!-- background -->
-  <rect width="820" height="520" fill="url(#map-bg)"/>
-
-  <!-- grid -->
-  <rect x="14" y="60" width="792" height="448" fill="url(#map-grid)"/>
-
-  <!-- ── TERRAIN SHAPES (irregular, hand-drawn-ish) ── -->
-  <!-- general "ground" polygon — the cordon-enclosed area, slightly off-center -->
-  <path d="M 160 140 Q 230 110 340 120 Q 480 115 590 145 Q 680 170 710 260
-           Q 720 340 680 410 Q 630 465 520 475 Q 400 485 300 465
-           Q 200 445 160 380 Q 125 310 130 230 Q 135 170 160 140 Z"
-        fill="#0d2016" stroke="#2a5a38" stroke-width="1.5" opacity="0.9"/>
-
-  <!-- river / water feature winding through -->
-  <path d="M 230 180 Q 270 200 260 240 Q 250 275 280 300 Q 310 325 295 360"
-        fill="none" stroke="#1a4a6a" stroke-width="5" opacity="0.6"/>
-  <path d="M 230 180 Q 270 200 260 240 Q 250 275 280 300 Q 310 325 295 360"
-        fill="none" stroke="#2a6a8a" stroke-width="2" opacity="0.5"/>
-
-  <!-- road/track markings -->
-  <path d="M 175 200 Q 280 220 380 240 Q 480 255 560 300 Q 600 325 640 370"
-        fill="none" stroke="#2a4a2a" stroke-width="2" stroke-dasharray="8 6" opacity="0.5"/>
-  <path d="M 320 130 Q 350 200 370 290 Q 385 360 400 430"
-        fill="none" stroke="#2a4a2a" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.4"/>
-
-  <!-- ── ZONE AREAS ── -->
-
-  <!-- ZONE 3 — city, highest danger, center-right -->
-  <ellipse cx="530" cy="295" rx="88" ry="72" fill="url(#map-dangerCore)" filter="url(#map-glowred)"/>
-  <path d="M 458 255 Q 490 232 540 238 Q 590 240 615 270 Q 628 295 618 330
-           Q 600 362 560 368 Q 515 372 488 348 Q 462 320 458 295 Q 456 275 458 255 Z"
-        fill="none" stroke="#ff5d5d" stroke-width="2" stroke-dasharray="6 4" opacity="0.9" filter="url(#map-glow)"/>
-
-  <!-- ZONE 2 — village, mid danger -->
-  <ellipse cx="355" cy="310" rx="78" ry="62" fill="url(#map-dangerMid)"/>
-  <path d="M 292 278 Q 318 255 360 258 Q 400 260 422 288 Q 436 310 428 340
-           Q 415 370 382 378 Q 342 382 315 360 Q 290 336 288 310 Q 286 292 292 278 Z"
-        fill="none" stroke="#ff8a1a" stroke-width="2" stroke-dasharray="6 4" opacity="0.85" filter="url(#map-glow)"/>
-
-  <!-- ZONE 1 — forest, low danger -->
-  <ellipse cx="230" cy="270" rx="68" ry="58" fill="url(#map-dangerLow)"/>
-  <path d="M 175 242 Q 198 218 238 220 Q 275 222 292 248 Q 304 268 298 298
-           Q 288 326 260 332 Q 228 336 205 316 Q 182 295 178 270 Q 175 254 175 242 Z"
-        fill="none" stroke="#ffd83a" stroke-width="2" stroke-dasharray="5 5" opacity="0.8" filter="url(#map-glow)"/>
-
-  <!-- ── CORDON LINE ── -->
-  <path d="M 155 132 Q 228 104 342 114 Q 484 108 596 138 Q 692 165 718 262
-           Q 728 348 686 420 Q 634 478 518 488 Q 395 500 290 478
-           Q 188 455 150 386 Q 112 312 118 226 Q 122 162 155 132 Z"
-        fill="none" stroke="#3aff8a" stroke-width="2.5"
-        stroke-dasharray="14 6 4 6" opacity="0.75" filter="url(#map-glow)"/>
-
-  <!-- cordon marker triangles (checkpoint symbols) -->
-  <g fill="#3aff8a" opacity="0.8" filter="url(#map-glow)">
-    <polygon points="340,112 347,98 354,112"/>
-    <polygon points="596,136 603,122 610,136"/>
-    <polygon points="152,290 138,297 152,304"/>
-    <polygon points="516,488 523,502 530,488"/>
-    <polygon points="148,178 134,185 148,192"/>
-  </g>
-
-  <!-- ── POI SYMBOLS ── -->
-  <!-- ruined town in zone 2 -->
-  <g filter="url(#map-glow)" opacity="0.75">
-    <rect x="342" y="295" width="7" height="10" fill="none" stroke="#ff8a1a" stroke-width="1.5"/>
-    <rect x="352" y="292" width="6" height="13" fill="none" stroke="#ff8a1a" stroke-width="1.5"/>
-    <rect x="361" y="298" width="7" height="7" fill="none" stroke="#ff8a1a" stroke-width="1.5"/>
-  </g>
-  <!-- industrial site in zone 3 -->
-  <g filter="url(#map-glow)" opacity="0.7">
-    <rect x="510" y="278" width="10" height="18" fill="none" stroke="#ff5d5d" stroke-width="1.5"/>
-    <rect x="524" y="284" width="8" height="12" fill="none" stroke="#ff5d5d" stroke-width="1.5"/>
-    <line x1="514" y1="278" x2="514" y2="268" stroke="#ff5d5d" stroke-width="2"/>
-    <line x1="528" y1="284" x2="528" y2="274" stroke="#ff5d5d" stroke-width="2"/>
-  </g>
-  <!-- forest trees zone 1 -->
-  <g filter="url(#map-glow)" opacity="0.6" stroke="#ffd83a" stroke-width="1.2" fill="none">
-    <path d="M 215 255 L 215 268 M 210 260 L 220 260"/>
-    <path d="M 228 248 L 228 261 M 223 253 L 233 253"/>
-    <path d="M 242 258 L 242 271 M 237 263 L 247 263"/>
-  </g>
-  <!-- anomaly/strange marker in zone 3 center -->
-  <g filter="url(#map-glowred)" opacity="0.85">
-    <circle cx="532" cy="296" r="6" fill="none" stroke="#ff2a2a" stroke-width="2"/>
-    <line x1="526" y1="296" x2="538" y2="296" stroke="#ff2a2a" stroke-width="1.5"/>
-    <line x1="532" y1="290" x2="532" y2="302" stroke="#ff2a2a" stroke-width="1.5"/>
-  </g>
-
-  <!-- ── PLAYER BASE (south-west, outside main zones) ── -->
-  <g filter="url(#map-glow)">
-    <!-- rail track lines -->
-    <line x1="88" y1="420" x2="230" y2="380" stroke="#4a6a4a" stroke-width="2" stroke-dasharray="8 4" opacity="0.7"/>
-    <line x1="92" y1="426" x2="234" y2="386" stroke="#4a6a4a" stroke-width="2" stroke-dasharray="8 4" opacity="0.5"/>
-    <!-- cross-ties -->
-    <g stroke="#3a5a3a" stroke-width="1.5" opacity="0.55">
-      <line x1="108" y1="424" x2="112" y2="414"/>
-      <line x1="128" y1="418" x2="132" y2="408"/>
-      <line x1="148" y1="413" x2="152" y2="403"/>
-      <line x1="168" y1="407" x2="172" y2="397"/>
-      <line x1="188" y1="402" x2="192" y2="392"/>
-      <line x1="208" y1="396" x2="212" y2="386"/>
-    </g>
-    <!-- station box -->
-    <rect x="55" y="408" width="58" height="36" rx="3"
-          fill="#0a1f10" stroke="#5dff9a" stroke-width="2.5"/>
-    <rect x="58" y="411" width="52" height="4" fill="#5dff9a" opacity="0.3"/>
-    <!-- station windows -->
-    <rect x="62" y="420" width="8" height="8" fill="none" stroke="#5dff9a" stroke-width="1.2"/>
-    <rect x="74" y="420" width="8" height="8" fill="none" stroke="#5dff9a" stroke-width="1.2"/>
-    <rect x="86" y="420" width="8" height="8" fill="none" stroke="#5dff9a" stroke-width="1.2"/>
-    <rect x="98" y="420" width="9" height="8" fill="none" stroke="#5dff9a" stroke-width="1.2"/>
-    <!-- blinking dot -->
-    <circle cx="84" cy="446" r="4" fill="#5dff9a" opacity="0.9" filter="url(#map-glowsoft)"/>
-  </g>
-
-  <!-- ── OUTSIDE — safe world snippets ── -->
-  <!-- distant town dots, far from cordon -->
-  <g opacity="0.3" filter="url(#map-glow)">
-    <circle cx="62" cy="180" r="3" fill="#5dff9a"/>
-    <circle cx="72" cy="190" r="2" fill="#5dff9a"/>
-    <circle cx="58" cy="192" r="2" fill="#5dff9a"/>
-    <text x="50" y="210" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="9">LWÓWEK</text>
-
-    <circle cx="748" cy="200" r="3" fill="#5dff9a"/>
-    <circle cx="756" cy="208" r="2" fill="#5dff9a"/>
-    <text x="742" y="224" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="9">RADKÓW</text>
-
-    <circle cx="730" cy="440" r="3" fill="#5dff9a"/>
-    <circle cx="740" cy="448" r="2" fill="#5dff9a"/>
-    <text x="720" y="464" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="9">NOWA WIŚ</text>
-  </g>
-
-  <!-- compass rose -->
-  <g transform="translate(754,96)" filter="url(#map-glow)" opacity="0.8">
-    <line x1="0" y1="-18" x2="0" y2="18" stroke="#3aff8a" stroke-width="1.5"/>
-    <line x1="-18" y1="0" x2="18" y2="0" stroke="#3aff8a" stroke-width="1.5"/>
-    <polygon points="0,-18 -5,-8 5,-8" fill="#3aff8a"/>
-    <text x="0" y="-22" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="10" text-anchor="middle">N</text>
-  </g>
-
-  <!-- ── HEADER + FRAME ── -->
-  <rect x="14" y="14" width="792" height="492" fill="none" stroke="#3aff8a" stroke-width="2" opacity="0.8"/>
-  <rect x="20" y="20" width="780" height="480" fill="none" stroke="#3aff8a" stroke-width="1" opacity="0.25"/>
-
-  <rect x="14" y="14" width="792" height="44" fill="#031208" opacity="0.9"/>
-  <text x="34" y="44" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="17" font-weight="bold" filter="url(#map-glow)">MAPA OPERACYJNA :: SEKTOR-7 // STREFA IZOLACJI</text>
-  <text x="786" y="44" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="end" opacity="0.8">[ DOSTĘP: WARUNKOWY ]</text>
-  <line x1="14" y1="58" x2="806" y2="58" stroke="#3aff8a" stroke-width="1.5" opacity="0.6"/>
-
-  <!-- ── ZONE LABELS ── -->
-  <g font-family="DejaVu Sans Mono, monospace" filter="url(#map-glow)" font-weight="bold">
-    <text x="204" y="268" fill="#ffd83a" font-size="13" text-anchor="middle">STREFA I</text>
-    <text x="204" y="284" fill="#ffd83a" font-size="10" text-anchor="middle">las</text>
-    <text x="358" y="308" fill="#ff8a1a" font-size="13" text-anchor="middle">STREFA II</text>
-    <text x="358" y="324" fill="#ff8a1a" font-size="10" text-anchor="middle">wieś</text>
-    <text x="534" y="293" fill="#ff5d5d" font-size="13" text-anchor="middle">STREFA III</text>
-    <text x="534" y="309" fill="#ff5d5d" font-size="10" text-anchor="middle">miasto</text>
-  </g>
-
-  <!-- base label -->
-  <text x="84" y="456" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="middle" filter="url(#map-glow)" font-weight="bold">BAZA</text>
-
-  <!-- cordon label -->
-  <text x="686" y="145" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="middle" filter="url(#map-glow)" opacity="0.85">-- KORDON --</text>
-
-  <!-- ── LEGEND ── -->
-  <rect x="626" y="380" width="174" height="104" rx="2" fill="#020d05" stroke="#1f4a30" stroke-width="1.2" opacity="0.95"/>
-  <text x="636" y="398" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="bold">LEGENDA</text>
-  <line x1="636" y1="402" x2="792" y2="402" stroke="#1f4a30" stroke-width="1"/>
-  <g font-family="DejaVu Sans Mono, monospace" font-size="10">
-    <line x1="638" y1="415" x2="658" y2="415" stroke="#ffd83a" stroke-width="2" stroke-dasharray="4 3"/>
-    <text x="664" y="419" fill="#ffd83a">niskie ryzyko</text>
-    <line x1="638" y1="432" x2="658" y2="432" stroke="#ff8a1a" stroke-width="2" stroke-dasharray="4 3"/>
-    <text x="664" y="436" fill="#ff8a1a">średnie ryzyko</text>
-    <line x1="638" y1="449" x2="658" y2="449" stroke="#ff5d5d" stroke-width="2" stroke-dasharray="4 3"/>
-    <text x="664" y="453" fill="#ff5d5d">wysokie ryzyko</text>
-    <line x1="638" y1="466" x2="658" y2="466" stroke="#3aff8a" stroke-width="2" stroke-dasharray="10 4 3 4"/>
-    <text x="664" y="470" fill="#3aff8a">linia kordonu</text>
-  </g>
-
-  <!-- scale bar -->
-  <g filter="url(#map-glow)" opacity="0.7">
-    <line x1="36" y1="480" x2="136" y2="480" stroke="#3aff8a" stroke-width="1.5"/>
-    <line x1="36" y1="475" x2="36" y2="485" stroke="#3aff8a" stroke-width="1.5"/>
-    <line x1="136" y1="475" x2="136" y2="485" stroke="#3aff8a" stroke-width="1.5"/>
-    <text x="86" y="494" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="9" text-anchor="middle">~ 40 km</text>
-  </g>
-
-  <!-- scanlines + vignette -->
-  <rect x="14" y="58" width="792" height="448" fill="url(#map-scan)"/>
-  <rect width="820" height="520" fill="url(#map-vig)"/>
-</svg>
-    </div>
-    <div class="diagram-cap">Strefa izolacji — kordon wojskowy, trzy rejony o różnym poziomie zagrożenia, baza gracza na obrzeżach przy starym węźle kolejowym.</div>
-  </div>
 </div>
-
-<!-- ══ PĘTLA ══ -->
-<div class="section reveal">
-  <h2>Baza i pętla wyprawy</h2>
-  <p>Gatunek rozpoznasz od razu: to <span class="tag">extraction shooter</span> — wchodzisz na mapę, zbierasz to, co cenne, i próbujesz wyjść z życiem zanim stracisz cały dobytek. Haczyk: prawie wszystkie takie gry to nastawiony na rywalizację multiplayer. Tutaj jesteś sam.</p>
-  <p>Twoją bazą jest opuszczona stacja kolejowa. Nikt Cię tu nie przysłał — jesteś nikim, niczyj, i właśnie dlatego każda ze stron patrzy na Ciebie wilkiem. Z czasem dołączają inni tacy jak Ty.</p>
-
-  <div class="term-frame">
-    <div class="term-header">
-      <span>PROCEDURA WYPRAWY</span>
-      <span class="badge">[ PĘTLA: AKTYWNA ]</span>
-    </div>
-    <div class="term-body diagram" id="diag-loop">
-      <svg viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="loop-crt2" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#04140a"/><stop offset="100%" stop-color="#020c05"/>
-    </linearGradient>
-    <radialGradient id="loop-vig2" cx="50%" cy="50%" r="75%">
-      <stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.55"/>
-    </radialGradient>
-    <filter id="loop-gl2"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <pattern id="loop-sc2" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.18"/></pattern>
-    <marker id="loop-a2" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#5dff9a"/></marker>
-  </defs>
-  <rect width="820" height="430" fill="url(#loop-crt2)"/>
-  <rect x="16" y="16" width="788" height="398" fill="none" stroke="#3aff8a" stroke-width="2" opacity="0.85"/>
-  <rect x="22" y="22" width="776" height="386" fill="none" stroke="#3aff8a" stroke-width="1" opacity="0.4"/>
-
-  <text x="36" y="48" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="18" font-weight="bold" filter="url(#loop-gl2)">PROCEDURA WYPRAWY</text>
-  <text x="784" y="48" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="14" text-anchor="end" opacity="0.8">[ PĘTLA: AKTYWNA ]</text>
-  <line x1="36" y1="58" x2="784" y2="58" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
-
-  <g font-family="DejaVu Sans Mono, monospace" filter="url(#loop-gl2)">
-    <!-- 01 wejdz -->
-    <rect x="60" y="200" width="120" height="64" fill="#3aff8a" fill-opacity="0.08" stroke="#5dff9a" stroke-width="2"/>
-    <text x="120" y="228" fill="#7dffb0" font-size="16" text-anchor="middle" font-weight="bold">01 WEJDŹ</text>
-    <text x="120" y="248" fill="#5dff9a" font-size="11" text-anchor="middle">do strefy</text>
-
-    <!-- 02 szukaj -->
-    <rect x="250" y="95" width="120" height="64" fill="#ffd83a" fill-opacity="0.06" stroke="#ffd83a" stroke-width="2"/>
-    <text x="310" y="123" fill="#ffe87d" font-size="16" text-anchor="middle" font-weight="bold">02 SZUKAJ</text>
-    <text x="310" y="143" fill="#ffd83a" font-size="11" text-anchor="middle">łupów</text>
-
-    <!-- 03 przetrwaj -->
-    <rect x="450" y="95" width="120" height="64" fill="#ff5d5d" fill-opacity="0.07" stroke="#ff5d5d" stroke-width="2"/>
-    <text x="510" y="118" fill="#ff9a9a" font-size="16" text-anchor="middle" font-weight="bold">03 PRZETRWAJ</text>
-    <text x="510" y="138" fill="#ff5d5d" font-size="11" text-anchor="middle">do zmierzchu</text>
-
-    <!-- 04 wyjdz -->
-    <rect x="640" y="200" width="120" height="64" fill="#5db0ff" fill-opacity="0.08" stroke="#5db0ff" stroke-width="2"/>
-    <text x="700" y="228" fill="#9accff" font-size="16" text-anchor="middle" font-weight="bold">04 WYJDŹ</text>
-    <text x="700" y="248" fill="#5db0ff" font-size="11" text-anchor="middle">przed nocą</text>
-
-    <!-- baza -->
-    <rect x="350" y="320" width="120" height="58" fill="#3aff8a" fill-opacity="0.08" stroke="#5dff9a" stroke-width="2"/>
-    <text x="410" y="345" fill="#7dffb0" font-size="15" text-anchor="middle" font-weight="bold">BAZA</text>
-    <text x="410" y="364" fill="#5dff9a" font-size="10" text-anchor="middle">ulepsz, zaplanuj</text>
-  </g>
-
-  <g stroke-width="2.5" fill="none" filter="url(#loop-gl2)" opacity="0.9">
-    <path d="M 150 200 Q 200 130 246 128" stroke="#5dff9a" marker-end="url(#loop-a2)"/>
-    <path d="M 372 127 L 446 127" stroke="#ffd83a" marker-end="url(#loop-a2)"/>
-    <path d="M 572 128 Q 650 130 698 198" stroke="#ff5d5d" marker-end="url(#loop-a2)"/>
-    <path d="M 660 264 Q 560 330 472 344" stroke="#5db0ff" marker-end="url(#loop-a2)"/>
-    <path d="M 348 350 Q 220 330 138 264" stroke="#5dff9a" stroke-dasharray="7 5" marker-end="url(#loop-a2)"/>
-  </g>
-
-  <text x="410" y="402" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" opacity="0.9" filter="url(#loop-gl2)">&gt; CO WYNIESIESZ — ZOSTAJE TWOJE. JEŚLI WRÓCISZ._</text>
-
-  <rect x="16" y="16" width="788" height="398" fill="url(#loop-sc2)"/>
-  <rect width="820" height="430" fill="url(#loop-vig2)"/>
-</svg>
-    </div>
-    <div class="diagram-cap">Każda wyprawa to mały dramat: chciwość kontra rozsądek. Im dłużej zostajesz, tym więcej zgarniesz — i tym większa szansa, że już nie wrócisz.</div>
-  </div>
-
-  <div class="pull">„Każdy problem ma więcej niż jedno rozwiązanie — jeśli umiesz odczytać sytuację."</div>
+<hr class="divider"><div class="section reveal">
+<div class="sectlabel">01 // GATUNEK</div>
+<h2>Czym to właściwie jest</h2>
+<p>Gatunek rozpoznasz od razu: to <span class="tag">extraction shooter</span> — wchodzisz na mapę, zbierasz to, co cenne, i próbujesz wyjść z życiem zanim stracisz cały dobytek. Przez ostatnie lata to jeden z najgorętszych nurtów w branży. Jest jednak haczyk: prawie wszystkie takie gry to nastawiony na rywalizację multiplayer, w którym największym zagrożeniem są inni gracze w sieci.</p>
+<p>Tutaj jesteś sam. I wcale nie znaczy to, że jest bezpieczniej. Zamiast walki z innymi ludźmi dostajesz świat, który sam w sobie jest przeciwnikiem — i który opowiada swoją historię nie przerywnikami filmowymi, lecz tym, co znajdziesz, usłyszysz i czego nie zdążysz do końca zrozumieć.</p>
+<p>Widok z góry pod ukośnym kątem, estetyka rodem z pierwszego PlayStation: niska rozdzielczość tekstur, ostre wielokąty, mrok rozcinany wąskim stożkiem latarki. Brzydота, która gra na atmosferę. <em>Dźwięk jest tu ważniejszy niż grafika</em> — to on mówi Ci, że coś nadchodzi.</p>
 </div>
+<hr class="divider"><div class="section reveal">
+<div class="sectlabel">02 // RDZEŃ ROZGRYWKI</div>
+<h2>Baza i pętla wyprawy</h2>
+<p>Twoją bazą jest opuszczona stacja kolejowa na obrzeżu strefy. Nikt Cię tu nie przysłał — jesteś nikim, niczyj, i właśnie dlatego każda ze stron patrzy na Ciebie wilkiem. Żołnierze trzymający kordon, szabrownicy, którzy uciekli tu przed czymś gorszym, miejscowi, którzy nigdy nie wyszli — nikt nie jest tu z własnej woli, i nikt nie chce dzielić się tym, co znalazł.</p>
+<div class="diagram"><svg style="width:100%;height:auto;display:block" viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="lp_lp-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#04140a"/><stop offset="55%" stop-color="#031006"/><stop offset="100%" stop-color="#020c05"/>
+  </linearGradient>
+  <radialGradient id="lp_lp-vig" cx="50%" cy="50%" r="74%">
+    <stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <filter id="lp_lp-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="lp_lp-glowsoft"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="lp_lp-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 L0 0 0 30" fill="none" stroke="#3aff8a" stroke-width="0.5" opacity="0.18"/></pattern>
+  <pattern id="lp_lp-scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.16"/></pattern>
+</defs>
+<rect width="920" height="560" fill="url(#lp_lp-bg)"/><rect width="920" height="560" fill="url(#lp_lp-grid)"/><path d="M14 40 L14 14 L40 14" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#lp_lp-glow)"/><path d="M906 40 L906 14 L880 14" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#lp_lp-glow)"/><path d="M14 520 L14 546 L40 546" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#lp_lp-glow)"/><path d="M906 520 L906 546 L880 546" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#lp_lp-glow)"/>
+<text x="34" y="48" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="18" font-weight="bold" filter="url(#lp_lp-glow)">/NV/PROCEDURA_WYPRAWY_</text>
+<text x="890" y="48" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="end" opacity="0.8">[ PĘTLA: AKTYWNA ]</text>
+<rect x="34" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="58" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="82" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="106" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="130" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="154" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="178" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="202" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="226" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="250" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="274" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="298" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="322" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="346" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="370" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="394" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="418" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="442" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="466" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="490" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/>
+<g filter="url(#lp_lp-glow)">
+<path d="M160 250 Q 255.0 160.0 350 130" stroke="#3aff8a" stroke-width="2.5" fill="none" opacity="0.85"  class="lp-arrow"/>
+<polygon points="350,130 341,138 338,129" fill="#3aff8a"/>
+<path d="M350 130 Q 460.0 100.0 570 130" stroke="#ffd24a" stroke-width="2.5" fill="none" opacity="0.85"  class="lp-arrow"/>
+<polygon points="570,130 558,132 561,123" fill="#ffd24a"/>
+<path d="M570 130 Q 665.0 160.0 760 250" stroke="#ff5d5d" stroke-width="2.5" fill="none" opacity="0.85"  class="lp-arrow"/>
+<polygon points="760,250 749,246 755,239" fill="#ff5d5d"/>
+<path d="M760 250 Q 610.0 310.0 460 430" stroke="#5db0ff" stroke-width="2.5" fill="none" opacity="0.85"  class="lp-arrow"/>
+<polygon points="460,430 466,419 472,427" fill="#5db0ff"/>
+<path d="M460 430 Q 310.0 310.0 160 250" stroke="#3aff8a" stroke-width="2.5" fill="none" opacity="0.85" stroke-dasharray="7 5" class="lp-arrow"/>
+<polygon points="160,250 172,250 169,258" fill="#3aff8a"/>
+</g>
+<g filter="url(#lp_lp-glow)" font-family="DejaVu Sans Mono, monospace"><rect x="95" y="215" width="130" height="70" fill="#3aff8a" fill-opacity="0.06" stroke="#3aff8a" stroke-width="2"/><path d="M95 225 L95 215 L105 215" stroke="#7dffb0" stroke-width="1.5" fill="none"/><path d="M225 225 L225 215 L215 215" stroke="#7dffb0" stroke-width="1.5" fill="none"/><path d="M95 275 L95 285 L105 285" stroke="#7dffb0" stroke-width="1.5" fill="none"/><path d="M225 275 L225 285 L215 285" stroke="#7dffb0" stroke-width="1.5" fill="none"/><text x="160" y="242" fill="#7dffb0" font-size="9" text-anchor="middle" opacity="0.8">01</text><text x="160" y="258" fill="#7dffb0" font-size="15" text-anchor="middle" font-weight="bold">WEJDŹ</text><text x="160" y="274" fill="#3aff8a" font-size="10" text-anchor="middle" opacity="0.85">do strefy</text></g>
+<g filter="url(#lp_lp-glow)" font-family="DejaVu Sans Mono, monospace"><rect x="285" y="95" width="130" height="70" fill="#ffd24a" fill-opacity="0.06" stroke="#ffd24a" stroke-width="2"/><path d="M285 105 L285 95 L295 95" stroke="#ffe87d" stroke-width="1.5" fill="none"/><path d="M415 105 L415 95 L405 95" stroke="#ffe87d" stroke-width="1.5" fill="none"/><path d="M285 155 L285 165 L295 165" stroke="#ffe87d" stroke-width="1.5" fill="none"/><path d="M415 155 L415 165 L405 165" stroke="#ffe87d" stroke-width="1.5" fill="none"/><text x="350" y="122" fill="#ffe87d" font-size="9" text-anchor="middle" opacity="0.8">02</text><text x="350" y="138" fill="#ffe87d" font-size="15" text-anchor="middle" font-weight="bold">SZUKAJ</text><text x="350" y="154" fill="#ffd24a" font-size="10" text-anchor="middle" opacity="0.85">łupów</text></g>
+<g filter="url(#lp_lp-glow)" font-family="DejaVu Sans Mono, monospace"><rect x="505" y="95" width="130" height="70" fill="#ff5d5d" fill-opacity="0.06" stroke="#ff5d5d" stroke-width="2"/><path d="M505 105 L505 95 L515 95" stroke="#ff9a9a" stroke-width="1.5" fill="none"/><path d="M635 105 L635 95 L625 95" stroke="#ff9a9a" stroke-width="1.5" fill="none"/><path d="M505 155 L505 165 L515 165" stroke="#ff9a9a" stroke-width="1.5" fill="none"/><path d="M635 155 L635 165 L625 165" stroke="#ff9a9a" stroke-width="1.5" fill="none"/><text x="570" y="122" fill="#ff9a9a" font-size="9" text-anchor="middle" opacity="0.8">03</text><text x="570" y="138" fill="#ff9a9a" font-size="15" text-anchor="middle" font-weight="bold">PRZETRWAJ</text><text x="570" y="154" fill="#ff5d5d" font-size="10" text-anchor="middle" opacity="0.85">do zmierzchu</text></g>
+<g filter="url(#lp_lp-glow)" font-family="DejaVu Sans Mono, monospace"><rect x="695" y="215" width="130" height="70" fill="#5db0ff" fill-opacity="0.06" stroke="#5db0ff" stroke-width="2"/><path d="M695 225 L695 215 L705 215" stroke="#9accff" stroke-width="1.5" fill="none"/><path d="M825 225 L825 215 L815 215" stroke="#9accff" stroke-width="1.5" fill="none"/><path d="M695 275 L695 285 L705 285" stroke="#9accff" stroke-width="1.5" fill="none"/><path d="M825 275 L825 285 L815 285" stroke="#9accff" stroke-width="1.5" fill="none"/><text x="760" y="242" fill="#9accff" font-size="9" text-anchor="middle" opacity="0.8">04</text><text x="760" y="258" fill="#9accff" font-size="15" text-anchor="middle" font-weight="bold">WYJDŹ</text><text x="760" y="274" fill="#5db0ff" font-size="10" text-anchor="middle" opacity="0.85">przed nocą</text></g>
+<g filter="url(#lp_lp-glow)" font-family="DejaVu Sans Mono, monospace"><rect x="395" y="395" width="130" height="70" fill="#3aff8a" fill-opacity="0.06" stroke="#3aff8a" stroke-width="2"/><path d="M395 405 L395 395 L405 395" stroke="#7dffb0" stroke-width="1.5" fill="none"/><path d="M525 405 L525 395 L515 395" stroke="#7dffb0" stroke-width="1.5" fill="none"/><path d="M395 455 L395 465 L405 465" stroke="#7dffb0" stroke-width="1.5" fill="none"/><path d="M525 455 L525 465 L515 465" stroke="#7dffb0" stroke-width="1.5" fill="none"/><text x="460" y="422" fill="#7dffb0" font-size="9" text-anchor="middle" opacity="0.8">BAZA</text><text x="460" y="438" fill="#7dffb0" font-size="15" text-anchor="middle" font-weight="bold">BAZA</text><text x="460" y="454" fill="#3aff8a" font-size="10" text-anchor="middle" opacity="0.85">ulepsz · zaplanuj</text></g>
+<text x="460" y="530" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" filter="url(#lp_lp-glow)">&gt; CO WYNIESIESZ — ZOSTAJE TWOJE. JEŚLI WRÓCISZ._</text>
+<rect width="920" height="560" fill="url(#lp_lp-scan)"/><rect width="920" height="560" fill="url(#lp_lp-vig)"/>
+</svg><div class="dcap">PROCEDURA WYPRAWY — pętla wejdź → szukaj → przetrwaj → wyjdź, z bazą jako punktem regeneracji. Każdy etap to osobna decyzja o ryzyku.</div></div>
+<p>Sercem gry jest rytm, który fani gatunku znają i kochają: <span class="tag">wejdź → szukaj → przetrwaj → wyjdź</span>. Wchodzisz lekko obładowany. Każda podniesiona rzecz powiększa łup — ale i ryzyko, bo żeby go zatrzymać, musisz wyjść żywy. To napięcie sprawia, że po nieudanej wyprawie i tak mówisz sobie: „dobra, jeszcze tylko jedno wejście".</p>
+<p>To, co odróżnia tę grę od reszty gatunku, to <em>dlaczego</em> tam jesteś. Nie jesteś poszukiwaczem skarbów dla zysku — loot to nie bogactwo, to różnica między powrotem a śmiercią. Jesteś kimś, kto raz już wszedł do strefy i wyszedł z niej… odmieniony. Czegoś tam szukasz. Gra nigdy nie powie wprost czego — bo to nie jest opowieść do wyklikania w dialogach, tylko historia, którą budujesz sam, tym, co przeżyjesz.</p>
+<div class="pull">„Każdy problem ma więcej niż jedno rozwiązanie — jeśli umiesz odczytać sytuację."</div>
+</div><hr class="divider"><div class="section reveal">
+<div class="sectlabel">03 // WYRÓŻNIKI</div>
+<h2>Pomysły, których nie znajdziesz gdzie indziej</h2>
+<p class="dim">Każdy z tych systemów istnieje, bo rozwiązuje konkretny problem gatunku — nie dla samej nowości.</p>
 
-<hr class="divider">
+<div class="mech-grid">
+<div class="mech"><h3>Zwykły sprzęt jako narzędzie taktyczne</h3>
+<p>Każde narzędzie ma funkcję główną i co najmniej jedną taktyczną. Latarka oświetla drogę — ale tym samym maluje Ci na plecach cel, a wycelowana w twarz wroga z bliska potrafi go oślepić. Radio ostrzega przed zagrożeniem — ale włączone, zdradza Twoje położenie. Rzucony przedmiot to hałas-przynęta albo pocisk. „Zabawa" rodzi się z wyboru, którego użycia w danej chwili.</p>
+<span class="ml">// nowe narzędzie bez drugiego zastosowania = sygnał feature-creepu</span></div>
 
-<!-- ══ MECHANIKI ══ -->
-<div class="section reveal">
-  <h2>Nowe pomysły, których nie znajdziesz gdzie indziej</h2>
+<div class="mech"><h3>Bestie z folkloru, które trzeba pokonać sposobem</h3>
+<p>Potwory nie giną od samego ostrzału. Każda istota z ludowych wierzeń ma swoją „regułę" — starą zasadę, którą musisz odkryć i uszanować, jak w bestiariuszu z „Wiedźmina". Ale to nie zagadka, którą rozwiązujesz raz: znasz metodę od razu, a i tak płacisz jej koszt przy każdym spotkaniu.</p>
+<span class="ml">// folk-reguła = powtarzalny koszt wykonania, nie jednorazowy puzzle</span></div>
 
-  <div class="mech">
-    <h3>Zwykły sprzęt jako narzędzie taktyczne</h3>
-    <p>Latarka oświetla drogę — ale tym samym maluje Ci na plecach cel. Radio ostrzega przed zagrożeniem — ale włączone, zdradza Twoje położenie. Niemal każdy przedmiot jest mieczem obosiecznym.</p>
-  </div>
+<div class="mech"><h3>Klucz wywalczony, nie odblokowany</h3>
+<p>Nie przechodzisz dalej dlatego, że „osiągnąłeś poziom". Wstęp do nowego rejonu otwiera konkretny przedmiot — karta dostępu, klucz, nożyce do drutu — ukryty w najgroźniejszym zakątku albo trzymany przez bossa. Żeby ruszyć głębiej, musisz najpierw być gotów wejść tam, gdzie naprawdę boli.</p></div>
 
-  <div class="mech">
-    <h3>Klucz wywalczony, nie odblokowany</h3>
-    <p>Nie przechodzisz dalej dlatego, że „osiągnąłeś poziom". Wstęp do nowego rejonu otwiera konkretny przedmiot — ukryty w najgroźniejszym zakątku albo trzymany przez bossa.</p>
-  </div>
+<div class="mech"><h3>Walka wręcz z prawdziwą głębią</h3>
+<p>Kontekst decyduje o wyniku, RNG daje tylko fakturę. Kopniak na otwartej przestrzeni odpycha; ten sam kopniak ze ścianą 1,5 m za plecami wroga to slam — podwójne obrażenia i potrójny stagger. Geometria robi robotę projektanta. Cios → stagger → okno 0,3 s → strzał w upadku ze 100% celności bez celowania.</p>
+<span class="ml">// pozycjonuj, zanim uderzysz</span></div>
 
-  <div class="mech">
-    <h3>Walka wręcz z prawdziwą głębią</h3>
-    <p>Kopniakiem odrzucisz wroga na ścianę — przyparty, obrywa mocniej. Możesz dobić leżącego cicho, bronią białą, oszczędzając nabój. Korytarz gra zupełnie inaczej niż otwarta przestrzeń.</p>
-  </div>
+<div class="mech"><h3>Taktylna obsługa sprzętu</h3>
+<p>Przeładowanie to ręczna sekwencja trzech taktów, nie bierna animacja: wyrzuć magazynek, wsuń nowy, przeładuj — każdy ruch osobno, pod presją. Zła kolejność albo przerwana sekwencja ma realny koszt. Gdy broń się zatnie, usuwasz zacięcie własnymi rękami w środku strzelaniny. Czujesz, że <em>operujesz maszyną</em>, nie naciskasz abstrakcyjnego przycisku.</p></div>
 
-  <div class="mech">
-    <h3>Śmierć tu nie cofa — uczy</h3>
-    <p>Zginiesz. Nieraz. Ale każda śmierć to konkretna lekcja: dlaczego wszedłeś za głęboko, czego nie wiedziałeś o tym wrogu, kiedy należało się wycofać.</p>
-  </div>
+<div class="mech"><h3>Śmierć tu nie cofa — uczy</h3>
+<p>Zginiesz. Nieraz. Ale każda śmierć to konkretna lekcja: dlaczego wszedłeś za głęboko, czego nie wiedziałeś o tym wrogu, kiedy należało się wycofać. Postać nie wraca do życia — cofasz się do ostatniego zapisu. Tracisz wyprawę, nie lata pracy. Wystarczająco boli, żeby następnym razem myśleć.</p></div>
 
-  <div class="mech">
-    <h3>Jeden cel, sto sposobów</h3>
-    <p>Wroga można ominąć, wciągnąć w pułapkę, oślepić, odciągnąć hałasem — albo zastrzelić, jeśli ryzyko warto podjąć. Gra nagradza uważność i czytanie sytuacji.</p>
-  </div>
+<div class="mech"><h3>Jeden cel, sto sposobów</h3>
+<p>Wroga można ominąć, wciągnąć w pułapkę, oślepić latarką, odciągnąć rzuconym przedmiotem, zajść po cichu nożem — albo po prostu zastrzelić, jeśli ryzyko warto podjąć. Gra nie nagradza jednego stylu. Nagradza uważność i czytanie sytuacji.</p></div>
 </div>
-
-<hr class="divider">
-
-<!-- ══ GODZINA W ══ -->
-<div class="section reveal">
-  <h2>Masz czas do zmroku</h2>
-  <p>I tu zaczyna się prawdziwy horror. Za dnia strefa jest groźna, ale czytelna. Tyle że dzień się kończy — wraz ze zmrokiem nadchodzi godzina „W": Twoja ostatnia szansa, by dotrzeć do wyjścia, zanim zapadnie noc.</p>
-
-  <div class="term-frame">
-    <div class="term-header">
-      <span>ZEGAR STREFY :: CYKL DOBOWY</span>
-      <span class="badge" style="color:#ff5d5d">[ MASZ CZAS ]</span>
-    </div>
-    <div class="term-body diagram" id="diag-curfew">
-      <svg viewBox="0 0 820 360" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="curfew-crt3" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#04140a"/><stop offset="100%" stop-color="#020c05"/>
-    </linearGradient>
-    <radialGradient id="curfew-vig3" cx="50%" cy="50%" r="75%">
-      <stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.55"/>
-    </radialGradient>
-    <filter id="curfew-gl3"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <pattern id="curfew-sc3" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.18"/></pattern>
-    <linearGradient id="curfew-gauge" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#3aff8a"/><stop offset="45%" stop-color="#ffd83a"/>
-      <stop offset="72%" stop-color="#ff8a3a"/><stop offset="100%" stop-color="#ff5d5d"/>
-    </linearGradient>
-  </defs>
-  <rect width="820" height="360" fill="url(#curfew-crt3)"/>
-  <rect x="16" y="16" width="788" height="328" fill="none" stroke="#3aff8a" stroke-width="2" opacity="0.85"/>
-  <rect x="22" y="22" width="776" height="316" fill="none" stroke="#3aff8a" stroke-width="1" opacity="0.4"/>
-  <text x="36" y="50" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="18" font-weight="bold" filter="url(#curfew-gl3)">ZEGAR STREFY :: CYKL DOBOWY</text>
-  <text x="784" y="50" fill="#ff5d5d" font-family="DejaVu Sans Mono, monospace" font-size="14" text-anchor="end" opacity="0.9" filter="url(#curfew-gl3)">[ MASZ CZAS DO ZMROKU ]</text>
-  <line x1="36" y1="60" x2="784" y2="60" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
-  <rect x="60" y="118" width="700" height="36" rx="2" fill="url(#curfew-gauge)" opacity="0.85" filter="url(#curfew-gl3)"/>
-  <rect x="60" y="118" width="700" height="36" rx="2" fill="none" stroke="#5dff9a" stroke-width="1.5" opacity="0.6"/>
-  <g filter="url(#curfew-gl3)">
-    <polygon points="500,106 510,118 490,118" fill="#ffffff"/>
-    <line x1="500" y1="118" x2="500" y2="154" stroke="#ffffff" stroke-width="2"/>
-    <text x="500" y="100" fill="#ffffff" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle">TY</text>
-  </g>
-  <g font-family="DejaVu Sans Mono, monospace" filter="url(#curfew-gl3)" text-anchor="middle">
-    <text x="150" y="198" fill="#7dffb0" font-size="16" font-weight="bold">DZIEŃ</text>
-    <text x="150" y="220" fill="#5dff9a" font-size="13">widzisz wszystko</text>
-    <text x="350" y="198" fill="#ffe87d" font-size="16" font-weight="bold">ZMIERZCH</text>
-    <text x="350" y="220" fill="#ffd83a" font-size="13">cienie się wydłużają</text>
-    <text x="555" y="198" fill="#ff9a9a" font-size="16" font-weight="bold">GODZINA "W"</text>
-    <text x="555" y="220" fill="#ff5d5d" font-size="13">ostatnia szansa</text>
-    <text x="700" y="198" fill="#ff5d5d" font-size="16" font-weight="bold">NOC</text>
-    <text x="700" y="220" fill="#ff5d5d" font-size="13">coś się budzi</text>
-  </g>
-  <g stroke="#5dff9a" stroke-width="1.5" opacity="0.6">
-    <line x1="250" y1="116" x2="250" y2="156"/>
-    <line x1="450" y1="116" x2="450" y2="156"/>
-    <line x1="640" y1="116" x2="640" y2="156"/>
-  </g>
-  <line x1="60" y1="255" x2="760" y2="255" stroke="#1f6b3f" stroke-width="1" opacity="0.5"/>
-  <text x="410" y="288" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="15" text-anchor="middle" filter="url(#curfew-gl3)">&gt; ŚWIATŁO TO BEZPIECZEŃSTWO.</text>
-  <text x="410" y="314" fill="#ff9a9a" font-family="DejaVu Sans Mono, monospace" font-size="15" text-anchor="middle" filter="url(#curfew-gl3)">&gt; ŚWIATŁO TO TEŻ CEL NA TWOICH PLECACH._</text>
-  <rect x="16" y="16" width="788" height="328" fill="url(#curfew-sc3)"/>
-  <rect width="820" height="360" fill="url(#curfew-vig3)"/>
-</svg>
-    </div>
-    <div class="diagram-cap">Światło chroni Cię przed jednymi rzeczami — i ściąga inne. Zarządzanie nim to nieustanna, nerwowa decyzja.</div>
-  </div>
-
-  <div class="term-frame" style="margin-top:16px">
-    <div class="term-header">
-      <span>ANALIZA :: SYSTEM ŚWIATŁA</span>
-      <span class="badge">[ RISK / REWARD ]</span>
-    </div>
-    <div class="term-body diagram" id="diag-light">
-      <svg viewBox="0 0 820 480" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="light-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#04140a"/>
-      <stop offset="100%" stop-color="#020c05"/>
-    </linearGradient>
-    <radialGradient id="light-vig" cx="50%" cy="50%" r="75%">
-      <stop offset="60%" stop-color="#000" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#000" stop-opacity="0.55"/>
-    </radialGradient>
-    <radialGradient id="light-beam1" cx="0%" cy="50%" r="100%">
-      <stop offset="0%" stop-color="#ffe87d" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="#ffe87d" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="light-beam2" cx="0%" cy="50%" r="100%">
-      <stop offset="0%" stop-color="#ffe87d" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#ffe87d" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="light-glow">
-      <feGaussianBlur stdDeviation="1.2" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <filter id="light-glowred">
-      <feGaussianBlur stdDeviation="2" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <pattern id="light-scan" width="4" height="4" patternUnits="userSpaceOnUse">
-      <rect width="4" height="2" fill="#000" opacity="0.16"/>
-    </pattern>
-  </defs>
-
-  <rect width="820" height="480" fill="url(#light-bg)"/>
-  <rect x="14" y="14" width="792" height="452" fill="none" stroke="#3aff8a" stroke-width="2" opacity="0.8"/>
-  <rect x="20" y="20" width="780" height="440" fill="none" stroke="#3aff8a" stroke-width="1" opacity="0.3"/>
-
-  <!-- header -->
-  <text x="34" y="48" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="17" font-weight="bold" filter="url(#light-glow)">ANALIZA :: SYSTEM ŚWIATŁA</text>
-  <text x="786" y="48" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="end" opacity="0.8">[ RISK / REWARD ]</text>
-  <line x1="34" y1="58" x2="786" y2="58" stroke="#3aff8a" stroke-width="1" opacity="0.45"/>
-
-  <!-- column dividers -->
-  <line x1="293" y1="68" x2="293" y2="420" stroke="#1f4a30" stroke-width="1" opacity="0.6"/>
-  <line x1="560" y1="68" x2="560" y2="420" stroke="#1f4a30" stroke-width="1" opacity="0.6"/>
-
-  <!-- column headers -->
-  <g font-family="DejaVu Sans Mono, monospace" font-weight="bold" filter="url(#light-glow)">
-    <text x="155" y="85" fill="#3aff8a" font-size="13" text-anchor="middle">ZGASZONA</text>
-    <text x="424" y="85" fill="#ffd83a" font-size="13" text-anchor="middle">WŁĄCZONA</text>
-    <text x="686" y="85" fill="#ff5d5d" font-size="13" text-anchor="middle">CELUJE W TWARZ</text>
-  </g>
-  <line x1="34" y1="94" x2="786" y2="94" stroke="#1f4a30" stroke-width="1" opacity="0.5"/>
-
-  <!-- ── COL 1: OFF ── -->
-  <!-- figure in darkness -->
-  <g filter="url(#light-glow)">
-    <!-- dark silhouette -->
-    <circle cx="155" cy="175" r="18" fill="#0a1f10" stroke="#3a6a4a" stroke-width="1.5"/>
-    <line x1="155" y1="193" x2="155" y2="248" stroke="#3a6a4a" stroke-width="3"/>
-    <line x1="155" y1="210" x2="135" y2="235" stroke="#3a6a4a" stroke-width="2.5"/>
-    <line x1="155" y1="210" x2="175" y2="235" stroke="#3a6a4a" stroke-width="2.5"/>
-    <line x1="155" y1="248" x2="142" y2="278" stroke="#3a6a4a" stroke-width="2.5"/>
-    <line x1="155" y1="248" x2="168" y2="278" stroke="#3a6a4a" stroke-width="2.5"/>
-    <!-- eyes in the dark -->
-    <circle cx="108" cy="200" r="4" fill="#ff5d5d" filter="url(#light-glowred)" opacity="0.9"/>
-    <circle cx="122" cy="202" r="4" fill="#ff5d5d" filter="url(#light-glowred)" opacity="0.9"/>
-    <circle cx="195" cy="195" r="3.5" fill="#ff5d5d" filter="url(#light-glowred)" opacity="0.7"/>
-    <circle cx="207" cy="198" r="3.5" fill="#ff5d5d" filter="url(#light-glowred)" opacity="0.7"/>
-  </g>
-
-  <!-- col 1 labels -->
-  <g font-family="DejaVu Sans Mono, monospace" filter="url(#light-glow)">
-    <text x="155" y="310" fill="#3aff8a" font-size="13" text-anchor="middle">+ niewidoczny</text>
-    <text x="155" y="332" fill="#3aff8a" font-size="13" text-anchor="middle">+ cichy</text>
-    <text x="155" y="360" fill="#ff5d5d" font-size="13" text-anchor="middle">— ślepy</text>
-    <text x="155" y="382" fill="#ff5d5d" font-size="13" text-anchor="middle">— otoczony</text>
-  </g>
-
-  <!-- ── COL 2: ON ── -->
-  <!-- figure with beam -->
-  <g filter="url(#light-glow)">
-    <!-- beam -->
-    <path d="M 390 175 L 530 140 L 530 210 Z" fill="url(#light-beam1)"/>
-    <!-- figure -->
-    <circle cx="375" cy="175" r="18" fill="#1a2a1a" stroke="#7dffb0" stroke-width="2"/>
-    <line x1="375" y1="193" x2="375" y2="248" stroke="#7dffb0" stroke-width="3"/>
-    <!-- flashlight hand -->
-    <line x1="375" y1="210" x2="395" y2="220" stroke="#7dffb0" stroke-width="2.5"/>
-    <rect x="392" y="216" width="22" height="9" rx="2" fill="#ffe87d" fill-opacity="0.5" stroke="#ffe87d" stroke-width="1.5"/>
-    <line x1="375" y1="210" x2="355" y2="235" stroke="#7dffb0" stroke-width="2.5"/>
-    <line x1="375" y1="248" x2="362" y2="278" stroke="#7dffb0" stroke-width="2.5"/>
-    <line x1="375" y1="248" x2="388" y2="278" stroke="#7dffb0" stroke-width="2.5"/>
-    <!-- a watching eye just outside the beam -->
-    <circle cx="480" cy="250" r="4" fill="#ff5d5d" filter="url(#light-glowred)" opacity="0.75"/>
-    <circle cx="493" cy="252" r="4" fill="#ff5d5d" filter="url(#light-glowred)" opacity="0.75"/>
-  </g>
-
-  <g font-family="DejaVu Sans Mono, monospace" filter="url(#light-glow)">
-    <text x="424" y="310" fill="#3aff8a" font-size="13" text-anchor="middle">+ widzisz drogę</text>
-    <text x="424" y="332" fill="#3aff8a" font-size="13" text-anchor="middle">+ odganiasz bestie</text>
-    <text x="424" y="360" fill="#ff5d5d" font-size="13" text-anchor="middle">— widać Cię z daleka</text>
-    <text x="424" y="382" fill="#ff5d5d" font-size="13" text-anchor="middle">— pożera baterię</text>
-  </g>
-
-  <!-- ── COL 3: AIMED AT FACE ── -->
-  <!-- enemy figure aiming beam at player -->
-  <g filter="url(#light-glow)">
-    <!-- enemy -->
-    <circle cx="700" cy="175" r="18" fill="#1a1010" stroke="#ff9a9a" stroke-width="2"/>
-    <!-- helmet box -->
-    <rect x="688" y="158" width="24" height="12" rx="2" fill="#ff5d5d" fill-opacity="0.2" stroke="#ff9a9a" stroke-width="1.5"/>
-    <line x1="700" y1="193" x2="700" y2="248" stroke="#ff9a9a" stroke-width="3"/>
-    <line x1="700" y1="210" x2="678" y2="220" stroke="#ff9a9a" stroke-width="2.5"/>
-    <!-- enemy flashlight aimed LEFT at player -->
-    <rect x="648" y="217" width="22" height="9" rx="2" fill="#ffe87d" fill-opacity="0.5" stroke="#ffe87d" stroke-width="1.5"/>
-    <path d="M 648 219 L 570 195 L 570 235 Z" fill="url(#light-beam2)"/>
-    <line x1="700" y1="210" x2="720" y2="235" stroke="#ff9a9a" stroke-width="2.5"/>
-    <line x1="700" y1="248" x2="687" y2="278" stroke="#ff9a9a" stroke-width="2.5"/>
-    <line x1="700" y1="248" x2="713" y2="278" stroke="#ff9a9a" stroke-width="2.5"/>
-    <!-- blinded player silhouette at beam end -->
-    <circle cx="590" cy="215" r="12" fill="#0a0a0a" stroke="#5d5d3a" stroke-width="1"/>
-    <!-- flash burst on player face -->
-    <circle cx="590" cy="215" r="6" fill="#ffe87d" opacity="0.6" filter="url(#light-glow)"/>
-  </g>
-
-  <g font-family="DejaVu Sans Mono, monospace" filter="url(#light-glow)">
-    <text x="686" y="310" fill="#ff5d5d" font-size="13" text-anchor="middle">— tracisz orientację</text>
-    <text x="686" y="332" fill="#ff5d5d" font-size="13" text-anchor="middle">— nie widzisz wroga</text>
-    <text x="686" y="360" fill="#3aff8a" font-size="13" text-anchor="middle">+ wróg się odsłania</text>
-    <text x="686" y="382" fill="#ffd83a" font-size="13" text-anchor="middle">± broń gotowa</text>
-  </g>
-
-  <!-- bottom rule -->
-  <line x1="34" y1="408" x2="786" y2="408" stroke="#1f4a30" stroke-width="1" opacity="0.5"/>
-  <text x="410" y="432" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" filter="url(#light-glow)">&gt; ŚWIATŁO TO BROŃ. ŚWIATŁO TO CEL NA TWOICH PLECACH._</text>
-
-  <rect x="14" y="14" width="792" height="452" fill="url(#light-scan)"/>
-  <rect width="820" height="480" fill="url(#light-vig)"/>
-</svg>
-    </div>
-    <div class="diagram-cap">Latarka chroni i zdradza jednocześnie. Wróg też o tym wie — i używa jej przeciwko Tobie.</div>
-  </div>
 </div>
-
-<hr class="divider">
-
-<!-- ══ BESTIE ══ -->
-<div class="section reveal">
-  <h2>Bestie z folkloru — każdą pokonuje się inaczej</h2>
-  <p>Potwory nie giną od samego ostrzału. Każda istota z ludowych wierzeń ma swoją „regułę" — starą zasadę, którą musisz odkryć i uszanować, trochę jak w bestiariuszu z „Wiedźmina". Wiedza, nie tylko amunicja, utrzymuje Cię przy życiu.</p>
-
-  <div class="akta red reveal">
-    <div class="akta-hdr">AKTA :: DZIKI (MUTANT) <span style="font-size:9px;opacity:.6">BESTIA</span></div>
-    <div class="akta-traits">
-      <span class="t-r">SZARŻA · atakuje z pełnym sprintem</span><br>
-      <span class="t-r">nie zatrzymuje się na ostrzał</span><br>
-      <span class="t-g">żelazo · cisza · nie wchodź na jego teren</span>
-    </div>
-    <p>Nie strzela — szarżuje. Biegnie prosto bez zwalniania, nawet trafiony. Folklor mówi: żelazo, cisza, nie naruszaj rewiru.</p>
-  </div>
-
-  <div class="akta red reveal">
-    <div class="akta-hdr">AKTA :: STRZYGA <span style="font-size:9px;opacity:.6">BOSS</span></div>
-    <div class="akta-traits">
-      <span class="t-r">nie ginie od jednego zastrzelenia</span><br>
-      <span class="t-r">podnosi się — musisz dobić ręcznie</span><br>
-      <span class="t-g">jedyna szansa: finisher z bliska</span>
-    </div>
-    <p>Pada po serii strzałów — ale podnosi się, jeśli jej nie dobijesz z bliska. Stara zasada mówi: strzygi nie wystarczy zabić.</p>
-  </div>
-
-  <div class="akta yellow reveal">
-    <div class="akta-hdr">AKTA :: POŁUDNICA <span style="font-size:9px;opacity:.6">FOLKLOR</span></div>
-    <div class="akta-traits">
-      <span class="t-y">poluje TYLKO w pełnym świetle</span><br>
-      <span class="t-y">słońce i blask latarki = jej żywioł</span><br>
-      <span class="t-g">w cieniu jesteś bezpieczny</span>
-    </div>
-    <p>Odwraca zasady. Poluje wyłącznie w pełnym świetle — w słońcu i blasku latarki. W cieniu jest bezsilna. Mrok, którego się bałeś, staje się schronieniem.</p>
-  </div>
-
-  <div class="akta blue reveal">
-    <div class="akta-hdr">AKTA :: BYT W MROKU <span style="font-size:9px;opacity:.6">FOLKLOR</span></div>
-    <div class="akta-traits">
-      <span class="t-b">żyje w ciemności · ucieka od światła</span><br>
-      <span class="t-b">niewidoczny poza wiązką latarki</span><br>
-      <span class="t-y">para z Południcą = brak bezpiecznego poziomu</span>
-    </div>
-    <p>Przeciwieństwo Południcy. Żyje tylko w ciemności, ucieka przed Twoim światłem. Zapuść obie istoty w jedno miejsce — i nie zostanie Ci żaden bezpieczny poziom światła.</p>
-  </div>
+<hr class="divider"><div class="section reveal">
+<div class="sectlabel">04 // WALKA Z BLISKA</div>
+<h2>Sygnaturowa przestrzeń napięcia</h2>
+<p>Starcie na krótki dystans to popisowa scena tej gry. Gdy wyłaniasz się zza rogu i znajdujesz zagrożenie na wyciągnięcie ręki, właściwa reakcja nigdy nie jest oczywista. Strzał z bliska to opcja — kosztuje nabój. Kopniak kosztuje stamina i cooldown. Cichy cios nożem kosztuje czas. Wybierasz, na który zasób Cię stać.</p>
+<div class="diagram"><svg style="width:100%;height:auto;display:block" viewBox="0 0 920 540" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="cq_cq-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#04140a"/><stop offset="55%" stop-color="#031006"/><stop offset="100%" stop-color="#020c05"/>
+  </linearGradient>
+  <radialGradient id="cq_cq-vig" cx="50%" cy="50%" r="74%">
+    <stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <filter id="cq_cq-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="cq_cq-glowsoft"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="cq_cq-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 L0 0 0 30" fill="none" stroke="#3aff8a" stroke-width="0.5" opacity="0.18"/></pattern>
+  <pattern id="cq_cq-scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.16"/></pattern>
+</defs>
+<rect width="920" height="540" fill="url(#cq_cq-bg)"/><rect width="920" height="540" fill="url(#cq_cq-grid)"/><path d="M14 40 L14 14 L40 14" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#cq_cq-glow)"/><path d="M906 40 L906 14 L880 14" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#cq_cq-glow)"/><path d="M14 500 L14 526 L40 526" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#cq_cq-glow)"/><path d="M906 500 L906 526 L880 526" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#cq_cq-glow)"/>
+<text x="34" y="48" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="18" font-weight="bold" filter="url(#cq_cq-glow)">/NV/WALKA_WRĘCZ_</text>
+<text x="890" y="48" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="end" opacity="0.8">[ KONTEKST = WYNIK ]</text>
+<rect x="34" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="58" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="82" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="106" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="130" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="154" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="178" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="202" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="226" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="250" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="274" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="298" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="322" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="346" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="370" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="394" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="418" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="442" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="466" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="490" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/>
+<text x="160" y="100" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" font-weight="bold" filter="url(#cq_cq-glow)">KOPNIĘCIE → ŚCIANA</text>
+<g filter="url(#cq_cq-glow)" stroke="#3aff8a" stroke-width="2" fill="none">
+<circle cx="160" cy="200" r="13"/><line x1="160" y1="213" x2="160" y2="250"/>
+<line x1="160" y1="224" x2="142" y2="238"/><line x1="160" y1="224" x2="178" y2="232"/>
+<line x1="160" y1="250" x2="190" y2="245" stroke="#7dffb0" stroke-width="3"/><line x1="160" y1="250" x2="148" y2="278"/>
+</g>
+<g filter="url(#cq_cq-glow)"><line x1="205" y1="235" x2="270" y2="235" stroke="#ffd24a" stroke-width="2.5" class="cq-arrow"/><polygon points="270,235 258,226 258,244" fill="#ffd24a"/></g>
+<g filter="url(#cq_cq-glow)" stroke="#ff5d5d" stroke-width="2" fill="none">
+<circle cx="315" cy="200" r="12"/><line x1="315" y1="212" x2="315" y2="248"/>
+<line x1="315" y1="222" x2="330" y2="232"/><line x1="315" y1="222" x2="303" y2="236"/>
+<line x1="315" y1="248" x2="325" y2="275"/><line x1="315" y1="248" x2="305" y2="275"/>
+</g>
+<line x1="337" y1="170" x2="337" y2="290" stroke="#3aff8a" stroke-width="4" opacity="0.6"/>
+<line x1="337" y1="180" x2="349" y2="172" stroke="#3aff8a" stroke-width="1.5" opacity="0.4"/><line x1="337" y1="200" x2="349" y2="192" stroke="#3aff8a" stroke-width="1.5" opacity="0.4"/><line x1="337" y1="220" x2="349" y2="212" stroke="#3aff8a" stroke-width="1.5" opacity="0.4"/><line x1="337" y1="240" x2="349" y2="232" stroke="#3aff8a" stroke-width="1.5" opacity="0.4"/><line x1="337" y1="260" x2="349" y2="252" stroke="#3aff8a" stroke-width="1.5" opacity="0.4"/><line x1="337" y1="280" x2="349" y2="272" stroke="#3aff8a" stroke-width="1.5" opacity="0.4"/>
+<g filter="url(#cq_cq-glowsoft)" stroke="#ff3a3a" stroke-width="2">
+<line x1="333" y1="210" x2="351" y2="210"/>
+<line x1="333" y1="210" x2="346" y2="223"/>
+<line x1="333" y1="210" x2="333" y2="228"/>
+<line x1="333" y1="210" x2="320" y2="223"/>
+<line x1="333" y1="210" x2="315" y2="210"/>
+<line x1="333" y1="210" x2="320" y2="197"/>
+<line x1="333" y1="210" x2="333" y2="192"/>
+<line x1="333" y1="210" x2="346" y2="197"/>
+</g>
+<text x="160" y="350" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="middle">ściana &lt;1.5m → SLAM</text>
+<text x="160" y="370" fill="#ff9a9a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="middle">obrażenia ×2 · stagger ×3</text>
+<text x="680" y="100" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" font-weight="bold" filter="url(#cq_cq-glow)">CIOS → STRZAŁ W UPADKU</text>
+<line x1="600" y1="180" x2="860" y2="180" stroke="#3aff8a" stroke-width="2" filter="url(#cq_cq-glow)"/>
+<line x1="600" y1="172" x2="600" y2="188" stroke="#7dffb0" stroke-width="2.5" filter="url(#cq_cq-glow)"/>
+<circle cx="600" cy="180" r="5" fill="#7dffb0" filter="url(#cq_cq-glow)"/>
+<text x="600" y="164" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="9" text-anchor="middle">CIOS</text>
+<line x1="690" y1="172" x2="690" y2="188" stroke="#ffd24a" stroke-width="2.5" filter="url(#cq_cq-glow)"/>
+<circle cx="690" cy="180" r="5" fill="#ffd24a" filter="url(#cq_cq-glow)"/>
+<text x="690" y="164" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="9" text-anchor="middle">STAGGER</text>
+<line x1="760" y1="172" x2="760" y2="188" stroke="#ff8a2a" stroke-width="2.5" filter="url(#cq_cq-glow)"/>
+<circle cx="760" cy="180" r="5" fill="#ff8a2a" filter="url(#cq_cq-glow)"/>
+<text x="760" y="164" fill="#ff8a2a" font-family="DejaVu Sans Mono, monospace" font-size="9" text-anchor="middle">OKNO 0.3s</text>
+<line x1="830" y1="172" x2="830" y2="188" stroke="#ff5d5d" stroke-width="2.5" filter="url(#cq_cq-glow)"/>
+<circle cx="830" cy="180" r="5" fill="#ff5d5d" filter="url(#cq_cq-glow)"/>
+<text x="830" y="164" fill="#ff5d5d" font-family="DejaVu Sans Mono, monospace" font-size="9" text-anchor="middle">STRZAŁ</text>
+<rect x="760" y="176" width="70" height="8" fill="#ff8a2a" opacity="0.3" class="cq-window"/>
+<g filter="url(#cq_cq-glow)" stroke="#3aff8a" stroke-width="2" fill="none">
+<circle cx="660" cy="270" r="13"/><line x1="660" y1="283" x2="660" y2="320"/>
+<line x1="660" y1="295" x2="690" y2="290" stroke="#7dffb0" stroke-width="3"/>
+<line x1="660" y1="320" x2="648" y2="348"/><line x1="660" y1="320" x2="672" y2="348"/>
+</g>
+<g filter="url(#cq_cq-glowsoft)"><polygon points="695,290 720,284 718,296" fill="#ffd24a"/></g>
+<text x="730" y="330" fill="#ff9a9a" font-family="DejaVu Sans Mono, monospace" font-size="11">100% celność</text>
+<text x="730" y="348" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="11">bez ADS · 1 nabój</text>
+<text x="460" y="514" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" filter="url(#cq_cq-glow)">&gt; GEOMETRIA ROBI ROBOTĘ. POZYCJONUJ, ZANIM UDERZYSZ._</text>
+<rect width="920" height="540" fill="url(#cq_cq-scan)"/><rect width="920" height="540" fill="url(#cq_cq-vig)"/>
+</svg><div class="dcap">WALKA WRĘCZ — dwie sceny: kopnięcie przypierające wroga do ściany (slam ×2 obrażeń) oraz combo cios → okno 0,3 s → strzał w upadku ze 100% celnością bez celowania.</div></div>
+<p>Przeciwnicy „bossowi" — weterani, dowódcy, stwory — symulują tych spoconych graczy z sieciowych extraction shooterów. Repozycjonują się po strzale, trzymają kąty zamiast szarżować, oślepiają Cię własną latarką zza rogu, wykrzykują pozycje, by dwóch tępych wrogów brzmiało jak zgrany oddział. Mają być przerażający — ale uczciwi. Jeśli zginiesz, to dlatego, że popełniłeś błąd.</p>
+</div><hr class="divider"><div class="section reveal">
+<div class="sectlabel">05 // SKRADANIE</div>
+<h2>Trzy kanały, jeden metr</h2>
+<p>Skradanie to Twoje główne narzędzie przetrwania. Wykrycie buduje się z trzech niezależnych kanałów — <span class="tag">wzrok, dźwięk, światło</span> — modyfikowanych przez ukrycie. Każdy zasila ten sam licznik wykrycia, który napędza stany wroga: patrol → podejrzenie → alarm.</p>
+<div class="diagram"><svg style="width:100%;height:auto;display:block" viewBox="0 0 920 520" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="dt_dt-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#04140a"/><stop offset="55%" stop-color="#031006"/><stop offset="100%" stop-color="#020c05"/>
+  </linearGradient>
+  <radialGradient id="dt_dt-vig" cx="50%" cy="50%" r="74%">
+    <stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <filter id="dt_dt-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="dt_dt-glowsoft"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="dt_dt-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 L0 0 0 30" fill="none" stroke="#3aff8a" stroke-width="0.5" opacity="0.18"/></pattern>
+  <pattern id="dt_dt-scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.16"/></pattern>
+</defs>
+<rect width="920" height="520" fill="url(#dt_dt-bg)"/><rect width="920" height="520" fill="url(#dt_dt-grid)"/><path d="M14 40 L14 14 L40 14" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#dt_dt-glow)"/><path d="M906 40 L906 14 L880 14" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#dt_dt-glow)"/><path d="M14 480 L14 506 L40 506" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#dt_dt-glow)"/><path d="M906 480 L906 506 L880 506" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#dt_dt-glow)"/>
+<text x="34" y="48" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="18" font-weight="bold" filter="url(#dt_dt-glow)">/NV/SYSTEM_WYKRYWANIA_</text>
+<text x="890" y="48" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="end" opacity="0.8">[ 3 KANAŁY → 1 METR ]</text>
+<rect x="34" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="58" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="82" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="106" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="130" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="154" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="178" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="202" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="226" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="250" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="274" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="298" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="322" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="346" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="370" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="394" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="418" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="442" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="466" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="490" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/>
+<g filter="url(#dt_dt-glow)" stroke="#ff5d5d" stroke-width="2" fill="none">
+<circle cx="460" cy="180" r="16"/><line x1="460" y1="196" x2="460" y2="230"/>
+<line x1="460" y1="208" x2="442" y2="222"/><line x1="460" y1="208" x2="478" y2="222"/>
+</g>
+<text x="460" y="150" fill="#ff9a9a" font-family="DejaVu Sans Mono, monospace" font-size="10" text-anchor="middle">DETEKCJA 0..1</text>
+<rect x="410" y="158" width="100" height="8" fill="none" stroke="#ff5d5d" stroke-width="1"/>
+<rect x="410" y="158" width="62" height="8" fill="#ff5d5d" opacity="0.6" class="dt-meter"/>
+<line x1="200" y1="340" x2="460" y2="235" stroke="#7dffb0" stroke-width="1.5" opacity="0.4" stroke-dasharray="5 4" filter="url(#dt_dt-glow)"/>
+<g filter="url(#dt_dt-glow)">
+<rect x="110" y="340" width="180" height="90" fill="#7dffb0" fill-opacity="0.05" stroke="#7dffb0" stroke-width="1.8"/>
+<path d="M178 368 Q200 352 222 368 Q200 384 178 368 Z" fill="none" stroke="#7dffb0" stroke-width="1.8"/><circle cx="200" cy="368" r="6" fill="none" stroke="#7dffb0" stroke-width="1.8"/><circle cx="200" cy="368" r="2.5" fill="#7dffb0"/>
+<text x="200" y="410" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" font-weight="bold">WZROK</text>
+<text x="200" y="426" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="9" text-anchor="middle" opacity="0.85">LOS · stożek widzenia</text>
+</g>
+<line x1="460" y1="380" x2="460" y2="235" stroke="#ffd24a" stroke-width="1.5" opacity="0.4" stroke-dasharray="5 4" filter="url(#dt_dt-glow)"/>
+<g filter="url(#dt_dt-glow)">
+<rect x="370" y="380" width="180" height="90" fill="#ffd24a" fill-opacity="0.05" stroke="#ffd24a" stroke-width="1.8"/>
+<path d="M454 396 Q468 408 454 420" fill="none" stroke="#ffd24a" stroke-width="1.6" opacity="0.9"/>
+<path d="M454 396 Q475 408 454 420" fill="none" stroke="#ffd24a" stroke-width="1.6" opacity="0.65"/>
+<path d="M454 396 Q482 408 454 420" fill="none" stroke="#ffd24a" stroke-width="1.6" opacity="0.4"/>
+<rect x="444" y="401" width="10" height="14" fill="#ffd24a" fill-opacity="0.3" stroke="#ffd24a" stroke-width="1.4"/>
+<text x="460" y="450" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" font-weight="bold">DŹWIĘK</text>
+<text x="460" y="466" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="9" text-anchor="middle" opacity="0.85">promień hałasu · ruch</text>
+</g>
+<line x1="720" y1="340" x2="460" y2="235" stroke="#ff8a2a" stroke-width="1.5" opacity="0.4" stroke-dasharray="5 4" filter="url(#dt_dt-glow)"/>
+<g filter="url(#dt_dt-glow)">
+<rect x="630" y="340" width="180" height="90" fill="#ff8a2a" fill-opacity="0.05" stroke="#ff8a2a" stroke-width="1.8"/>
+<circle cx="720" cy="368" r="9" fill="none" stroke="#ff8a2a" stroke-width="1.8"/>
+<line x1="732" y1="368" x2="738" y2="368" stroke="#ff8a2a" stroke-width="1.6"/>
+<line x1="728" y1="376" x2="733" y2="381" stroke="#ff8a2a" stroke-width="1.6"/>
+<line x1="720" y1="380" x2="720" y2="386" stroke="#ff8a2a" stroke-width="1.6"/>
+<line x1="712" y1="376" x2="707" y2="381" stroke="#ff8a2a" stroke-width="1.6"/>
+<line x1="708" y1="368" x2="702" y2="368" stroke="#ff8a2a" stroke-width="1.6"/>
+<line x1="712" y1="360" x2="707" y2="355" stroke="#ff8a2a" stroke-width="1.6"/>
+<line x1="720" y1="356" x2="720" y2="350" stroke="#ff8a2a" stroke-width="1.6"/>
+<line x1="728" y1="360" x2="733" y2="355" stroke="#ff8a2a" stroke-width="1.6"/>
+<text x="720" y="410" fill="#ff8a2a" font-family="DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" font-weight="bold">ŚWIATŁO</text>
+<text x="720" y="426" fill="#ff8a2a" font-family="DejaVu Sans Mono, monospace" font-size="9" text-anchor="middle" opacity="0.85">mnożnik ×0.5 – ×3.0</text>
+</g>
+<text x="460" y="494" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" filter="url(#dt_dt-glow)">&gt; CIEŃ + CISZA + UKRYCIE = NAJGŁĘBSZY STEALTH (×0.30 · ×0.50)._</text>
+<rect width="920" height="520" fill="url(#dt_dt-scan)"/><rect width="920" height="520" fill="url(#dt_dt-vig)"/>
+</svg><div class="dcap">SYSTEM WYKRYWANIA — trzy kanały (wzrok / dźwięk / światło) sumują się w jednym liczniku detekcji na wroga. Przerwanie linii wzroku na ponad sekundę resetuje jego celność.</div></div>
+<p>Wzrok działa przez linie wzroku: wróg „widzi" Cię tylko, jeśli promień do Ciebie nie trafia najpierw w ścianę. Dźwięk to sfera wokół Ciebie, rosnąca z prędkością ruchu — wolny chód jest praktycznie bezgłośny, sprint słychać przez ściany. Światło sprzęga widzenie z wykryciem: jaśniejsze narzędzie pozwala widzieć dalej, ale czyni Cię jaśniejszym celem.</p>
+<p>Najgłębszy stealth w grze to <em>cień + cisza + ukrycie naraz</em> — stanie nieoświetlonym w specjalnej strefie ukrycia tnie wykrywalność o 70% i połowi hałas. Ironia całości: ciemność, której się boisz w nocy, jest też Twoją najlepszą kryjówką za dnia.</p>
 </div>
-
-<hr class="divider">
-
-<!-- ══ WROGOWIE ══ -->
-<div class="section reveal">
-  <h2>Wrogowie — każdy wymaga innej taktyki</h2>
-  <p class="dim">Różnica to nie tylko punkty życia i obrażenia. Z każdym walczy się zupełnie inaczej.</p>
-
-  <div class="akta green reveal">
-    <div class="akta-hdr">AKTA :: BANDYTA <span style="font-size:9px;opacity:.6">LUDZKI</span></div>
-    <div class="akta-traits">
-      <span class="t-g">DWURURKA · zasięg krótki · cios zabójczy</span><br>
-      <span class="t-g">2 strzały, potem długi reload</span><br>
-      <span class="t-r">przeżyj te 2 sekundy — i go masz</span>
-    </div>
-    <p>Groźny tylko z bliska. Sztuka w tym, by przetrwać te dwie sekundy huku i rzucić się na niego, gdy łamie broń.</p>
-  </div>
-
-  <div class="akta red reveal">
-    <div class="akta-hdr">AKTA :: NAJEMNIK <span style="font-size:9px;opacity:.6">LUDZKI</span></div>
-    <div class="akta-traits">
-      <span class="t-r">KARABIN · strzela z dala · zmienia pozycję</span><br>
-      <span class="t-r">flankuje na hałas · oślepia latarką</span><br>
-      <span class="t-g">[ "ten groźny" ]</span>
-    </div>
-    <p>Odpowiednik wymagającego gracza z sieciowych strzelanin. Razi z dystansu, zmienia pozycję po każdym strzale, podchodzi na hałas. Straszny, ale uczciwy.</p>
-  </div>
+<hr class="divider"><div class="section reveal">
+<div class="sectlabel">06 // EKONOMIA ŚWIATŁA</div>
+<h2>Światło to broń. Światło to cel.</h2>
+<div class="diagram"><svg style="width:100%;height:auto;display:block" viewBox="0 0 940 560" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="lt_lt-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#04140a"/><stop offset="55%" stop-color="#031006"/><stop offset="100%" stop-color="#020c05"/>
+  </linearGradient>
+  <radialGradient id="lt_lt-vig" cx="50%" cy="50%" r="74%">
+    <stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <filter id="lt_lt-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="lt_lt-glowsoft"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="lt_lt-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 L0 0 0 30" fill="none" stroke="#3aff8a" stroke-width="0.5" opacity="0.18"/></pattern>
+  <pattern id="lt_lt-scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.16"/></pattern>
+</defs>
+<rect width="940" height="560" fill="url(#lt_lt-bg)"/><rect width="940" height="560" fill="url(#lt_lt-grid)"/><path d="M14 40 L14 14 L40 14" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#lt_lt-glow)"/><path d="M926 40 L926 14 L900 14" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#lt_lt-glow)"/><path d="M14 520 L14 546 L40 546" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#lt_lt-glow)"/><path d="M926 520 L926 546 L900 546" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#lt_lt-glow)"/>
+<text x="34" y="48" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="18" font-weight="bold" filter="url(#lt_lt-glow)">/NV/SYSTEM_ŚWIATŁA_</text>
+<text x="910" y="48" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="end" opacity="0.8">[ RISK / REWARD ]</text>
+<rect x="34" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="58" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="82" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="106" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="130" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="154" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="178" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="202" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="226" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="250" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="274" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="298" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="322" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="346" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="370" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="394" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="418" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="442" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="466" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="490" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/>
+<text x="160" y="100" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="15" text-anchor="middle" font-weight="bold" filter="url(#lt_lt-glow)">ZGASZONA</text>
+<line x1="50" y1="110" x2="270" y2="110" stroke="#3aff8a" stroke-width="1" opacity="0.4"/>
+<g filter="url(#lt_lt-glow)" opacity="0.8">
+<line x1="65" y1="150" x2="65" y2="330" stroke="#3aff8a" stroke-width="1.5"/>
+<line x1="65" y1="150" x2="75" y2="150" stroke="#3aff8a" stroke-width="1.2"/>
+<line x1="65" y1="172" x2="71" y2="172" stroke="#3aff8a" stroke-width="1.2"/>
+<line x1="65" y1="195" x2="75" y2="195" stroke="#3aff8a" stroke-width="1.2"/>
+<line x1="65" y1="218" x2="71" y2="218" stroke="#3aff8a" stroke-width="1.2"/>
+<line x1="65" y1="240" x2="75" y2="240" stroke="#3aff8a" stroke-width="1.2"/>
+<line x1="65" y1="262" x2="71" y2="262" stroke="#3aff8a" stroke-width="1.2"/>
+<line x1="65" y1="285" x2="75" y2="285" stroke="#3aff8a" stroke-width="1.2"/>
+<line x1="65" y1="308" x2="71" y2="308" stroke="#3aff8a" stroke-width="1.2"/>
+<line x1="65" y1="330" x2="75" y2="330" stroke="#3aff8a" stroke-width="1.2"/>
+</g>
+<g filter="url(#lt_lt-glow)" stroke="#3aff8a" stroke-width="2" fill="none">
+<circle cx="160" cy="200" r="15" fill="#3aff8a" fill-opacity="0.05"/>
+<line x1="160" y1="215" x2="160" y2="265"/>
+<line x1="160" y1="228" x2="140" y2="248"/><line x1="160" y1="228" x2="180" y2="248"/>
+<line x1="160" y1="265" x2="146" y2="295"/><line x1="160" y1="265" x2="174" y2="295"/>
+</g>
+<circle cx="105" cy="220" r="3.5" fill="#ff3a3a" filter="url(#lt_lt-glowsoft)" class="lt-eye"/>
+<circle cx="112" cy="228" r="3.5" fill="#ff3a3a" filter="url(#lt_lt-glowsoft)" class="lt-eye"/>
+<circle cx="218" cy="210" r="3.5" fill="#ff3a3a" filter="url(#lt_lt-glowsoft)" class="lt-eye"/>
+<circle cx="210" cy="218" r="3.5" fill="#ff3a3a" filter="url(#lt_lt-glowsoft)" class="lt-eye"/>
+<circle cx="120" cy="280" r="3.5" fill="#ff3a3a" filter="url(#lt_lt-glowsoft)" class="lt-eye"/>
+<circle cx="212" cy="285" r="3.5" fill="#ff3a3a" filter="url(#lt_lt-glowsoft)" class="lt-eye"/>
+<text x="160" y="380" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" filter="url(#lt_lt-glow)">+ niewidoczny</text>
+<text x="160" y="406" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" filter="url(#lt_lt-glow)">+ cichy</text>
+<text x="160" y="432" fill="#ff7a7a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" filter="url(#lt_lt-glow)">- ślepy</text>
+<text x="160" y="458" fill="#ff7a7a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" filter="url(#lt_lt-glow)">- otoczony</text>
+<line x1="310" y1="120" x2="310" y2="470" stroke="#3aff8a" stroke-width="1" opacity="0.2"/>
+<text x="460" y="100" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="15" text-anchor="middle" font-weight="bold" filter="url(#lt_lt-glow)">WŁĄCZONA</text>
+<line x1="350" y1="110" x2="570" y2="110" stroke="#ffd24a" stroke-width="1" opacity="0.4"/>
+<g filter="url(#lt_lt-glow)" opacity="0.8">
+<line x1="365" y1="150" x2="365" y2="330" stroke="#ffd24a" stroke-width="1.5"/>
+<line x1="365" y1="150" x2="375" y2="150" stroke="#ffd24a" stroke-width="1.2"/>
+<line x1="365" y1="172" x2="371" y2="172" stroke="#ffd24a" stroke-width="1.2"/>
+<line x1="365" y1="195" x2="375" y2="195" stroke="#ffd24a" stroke-width="1.2"/>
+<line x1="365" y1="218" x2="371" y2="218" stroke="#ffd24a" stroke-width="1.2"/>
+<line x1="365" y1="240" x2="375" y2="240" stroke="#ffd24a" stroke-width="1.2"/>
+<line x1="365" y1="262" x2="371" y2="262" stroke="#ffd24a" stroke-width="1.2"/>
+<line x1="365" y1="285" x2="375" y2="285" stroke="#ffd24a" stroke-width="1.2"/>
+<line x1="365" y1="308" x2="371" y2="308" stroke="#ffd24a" stroke-width="1.2"/>
+<line x1="365" y1="330" x2="375" y2="330" stroke="#ffd24a" stroke-width="1.2"/>
+</g>
+<g filter="url(#lt_lt-glow)" stroke="#ffd24a" stroke-width="2" fill="none">
+<defs><linearGradient id="lt_lt-beam1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ffd24a" stop-opacity="0.5"/><stop offset="100%" stop-color="#ffd24a" stop-opacity="0"/></linearGradient></defs>
+<circle cx="460" cy="200" r="15" fill="#ffd24a" fill-opacity="0.08"/>
+<line x1="460" y1="215" x2="460" y2="265"/>
+<line x1="460" y1="228" x2="485" y2="238"/>
+<line x1="460" y1="228" x2="440" y2="248"/>
+<line x1="460" y1="265" x2="446" y2="295"/><line x1="460" y1="265" x2="474" y2="295"/>
+</g>
+<polygon points="485,236 550,206 550,266" fill="url(#lt_lt-beam1)" class="lt-beam"/>
+<circle cx="532" cy="275" r="3.5" fill="#ff3a3a" filter="url(#lt_lt-glowsoft)"/><circle cx="540" cy="278" r="3.5" fill="#ff3a3a" filter="url(#lt_lt-glowsoft)"/>
+<text x="460" y="380" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" filter="url(#lt_lt-glow)">+ widzisz drogę</text>
+<text x="460" y="406" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" filter="url(#lt_lt-glow)">+ odganiasz bestie</text>
+<text x="460" y="432" fill="#ff7a7a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" filter="url(#lt_lt-glow)">- cel z daleka</text>
+<text x="460" y="458" fill="#ff7a7a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" filter="url(#lt_lt-glow)">- pożera baterię</text>
+<line x1="610" y1="120" x2="610" y2="470" stroke="#3aff8a" stroke-width="1" opacity="0.2"/>
+<text x="760" y="100" fill="#ff5d5d" font-family="DejaVu Sans Mono, monospace" font-size="15" text-anchor="middle" font-weight="bold" filter="url(#lt_lt-glow)">CEL W TWARZ</text>
+<line x1="650" y1="110" x2="870" y2="110" stroke="#ff5d5d" stroke-width="1" opacity="0.4"/>
+<g filter="url(#lt_lt-glow)" opacity="0.8">
+<line x1="665" y1="150" x2="665" y2="330" stroke="#ff5d5d" stroke-width="1.5"/>
+<line x1="665" y1="150" x2="675" y2="150" stroke="#ff5d5d" stroke-width="1.2"/>
+<line x1="665" y1="172" x2="671" y2="172" stroke="#ff5d5d" stroke-width="1.2"/>
+<line x1="665" y1="195" x2="675" y2="195" stroke="#ff5d5d" stroke-width="1.2"/>
+<line x1="665" y1="218" x2="671" y2="218" stroke="#ff5d5d" stroke-width="1.2"/>
+<line x1="665" y1="240" x2="675" y2="240" stroke="#ff5d5d" stroke-width="1.2"/>
+<line x1="665" y1="262" x2="671" y2="262" stroke="#ff5d5d" stroke-width="1.2"/>
+<line x1="665" y1="285" x2="675" y2="285" stroke="#ff5d5d" stroke-width="1.2"/>
+<line x1="665" y1="308" x2="671" y2="308" stroke="#ff5d5d" stroke-width="1.2"/>
+<line x1="665" y1="330" x2="675" y2="330" stroke="#ff5d5d" stroke-width="1.2"/>
+</g>
+<g filter="url(#lt_lt-glow)" stroke="#ff5d5d" stroke-width="2" fill="none">
+<defs><linearGradient id="lt_lt-beam2" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#ffd24a" stop-opacity="0.5"/><stop offset="100%" stop-color="#ffd24a" stop-opacity="0"/></linearGradient></defs>
+<rect x="778" y="188" width="26" height="16" rx="2" fill="#ff5d5d" fill-opacity="0.2"/>
+<circle cx="791" cy="210" r="14" fill="#ff5d5d" fill-opacity="0.06"/>
+<line x1="791" y1="224" x2="791" y2="265"/>
+<line x1="791" y1="236" x2="765" y2="246"/>
+<line x1="791" y1="265" x2="778" y2="292"/><line x1="791" y1="265" x2="804" y2="292"/>
+</g>
+<polygon points="765,242 685,218 685,264" fill="url(#lt_lt-beam2)" class="lt-beam"/>
+<circle cx="690" cy="240" r="13" fill="#0a0a0a" stroke="#5d5d3a" stroke-width="1.5"/>
+<circle cx="690" cy="240" r="6" fill="#ffd24a" opacity="0.6" filter="url(#lt_lt-glowsoft)"/>
+<text x="760" y="380" fill="#ff5d5d" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" filter="url(#lt_lt-glow)">+ wróg się odsłania</text>
+<text x="760" y="406" fill="#ff7a7a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" filter="url(#lt_lt-glow)">- tracisz orientację</text>
+<text x="760" y="432" fill="#ff7a7a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" filter="url(#lt_lt-glow)">- nie widzisz wroga</text>
+<text x="760" y="458" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" filter="url(#lt_lt-glow)">± broń gotowa</text>
+<text x="470" y="534" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" filter="url(#lt_lt-glow)">&gt; ŚWIATŁO TO BROŃ. ŚWIATŁO TO CEL NA TWOICH PLECACH._</text>
+<rect width="940" height="560" fill="url(#lt_lt-scan)"/><rect width="940" height="560" fill="url(#lt_lt-vig)"/>
+</svg><div class="dcap">SYSTEM ŚWIATŁA — trzy stany latarki i ich kompromisy. Zgaszona: niewidoczny, ale ślepy. Włączona: widzisz, ale widać Cię z daleka. Wycelowana w twarz wroga z bliska: oślepia go, odsłaniając jego pozycję.</div></div>
+<p>Personalne światło to nie przełącznik on/off, lecz drabina siedmiu poziomów — od całkowitej ciemności (najtrudniej Cię zobaczyć, ale i Ty nic nie widzisz), przez zapalniczkę, stare i nowe latarki, taktyczną lampę zdolną oślepić wroga, aż po noktowizję, która daje pełne widzenie bez zdradzania pozycji wiązką. Każdy szczebel to inny kompromis między „widzę" a „widzą mnie".</p>
+<table class="ttable">
+<tr><th>POZIOM</th><th>ŹRÓDŁO</th><th>RYZYKO</th></tr>
+<tr><td>0</td><td>brak światła</td><td>×0.5 — ślepy, lecz niewidzialny</td></tr>
+<tr><td>1</td><td>zapalniczka</td><td>×1.2 — ledwie widać pułapki</td></tr>
+<tr><td>2–3</td><td>latarka</td><td>×2.0–2.5 — wiązka przyciąga uwagę</td></tr>
+<tr><td>4</td><td>lampa taktyczna</td><td>×3.0 — oślepia wroga w twarz</td></tr>
+<tr><td>5–6</td><td>noktowizja</td><td>×0.7–0.5 — endgame, pełne widzenie</td></tr>
+</table>
 </div>
-
-<hr class="divider">
-
-<!-- ══ EKWIPUNEK ══ -->
-<div class="section reveal">
-  <h2>Broń i ekwipunek — wszystko ma drugie dno</h2>
-
-  <div class="icard reveal">
-    <div class="icard-img">
-      <svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
-        <rect width="320" height="130" fill="#03110a"/>
-        <rect x="6" y="6" width="308" height="118" fill="none" stroke="#3aff8a" stroke-width="1.5" opacity=".7"/>
-        <text x="16" y="27" fill="#5dff9a" font-family="monospace" font-size="13" font-weight="bold">SPRZĘT :: AK-47</text>
-        <line x1="16" y1="35" x2="304" y2="35" stroke="#3aff8a" opacity=".4"/>
-        <g stroke="#7dffb0" stroke-width="2" fill="none">
-          <path d="M 22 60 L 198 60 L 198 67 L 148 67 L 148 75 L 120 75 L 120 67 L 22 67 Z" fill="#3aff8a" fill-opacity=".12"/>
-          <path d="M 120 75 L 112 96 L 130 96 L 135 75"/>
-          <path d="M 198 63 L 230 56"/>
-          <path d="M 48 67 L 43 80 L 63 80 L 68 67"/>
-        </g>
-        <text x="16" y="115" fill="#ffe87d" font-family="monospace" font-size="9">ręczny przeładunek · zacięcia usuwasz sam</text>
-      </svg>
-    </div>
-    <div class="icard-txt">
-      <h3>AK-47</h3>
-      <p>Przeładowanie to ręczna sekwencja: wyrzuć magazynek, wsuń nowy, przeładuj — pod presją. A gdy broń się zatnie, usuwasz zacięcie sam, w środku strzelaniny.</p>
-    </div>
-  </div>
-
-  <div class="icard reveal">
-    <div class="icard-img">
-      <svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
-        <defs><linearGradient id="ib" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ffe87d" stop-opacity=".5"/><stop offset="100%" stop-color="#ffe87d" stop-opacity="0"/></linearGradient></defs>
-        <rect width="320" height="130" fill="#03110a"/>
-        <rect x="6" y="6" width="308" height="118" fill="none" stroke="#3aff8a" stroke-width="1.5" opacity=".7"/>
-        <text x="16" y="27" fill="#5dff9a" font-family="monospace" font-size="13" font-weight="bold">SPRZĘT :: LATARKA</text>
-        <line x1="16" y1="35" x2="304" y2="35" stroke="#3aff8a" opacity=".4"/>
-        <rect x="28" y="50" width="36" height="14" rx="2" fill="#3aff8a" fill-opacity=".15" stroke="#7dffb0" stroke-width="2"/>
-        <path d="M 64 47 L 73 52 L 73 62 L 64 66 Z" fill="#ffe87d" fill-opacity=".4" stroke="#ffe87d" stroke-width="1.5"/>
-        <path d="M 73 52 L 138 40 L 138 74 L 73 62 Z" fill="url(#ib)"/>
-        <text x="155" y="52" fill="#ffe87d" font-family="monospace" font-size="12">+ widzisz w mroku</text>
-        <text x="155" y="68" fill="#ff9a9a" font-family="monospace" font-size="12">- zdradza pozycję</text>
-        <text x="155" y="84" fill="#9accff" font-family="monospace" font-size="12">! oślepia z bliska</text>
-        <text x="155" y="100" fill="#5dff9a" font-family="monospace" font-size="12">! odgania Byt w Mroku</text>
-      </svg>
-    </div>
-    <div class="icard-txt">
-      <h3>Latarka</h3>
-      <p>Najbardziej wielofunkcyjny przedmiot w grze. Pozwala widzieć, ale pożera baterię i zdradza Cię wrogom. Z bliska oślepia. Odgania Byt w Mroku.</p>
-    </div>
-  </div>
-
-  <div class="icard reveal">
-    <div class="icard-img">
-      <svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
-        <rect width="320" height="130" fill="#03110a"/>
-        <rect x="6" y="6" width="308" height="118" fill="none" stroke="#3aff8a" stroke-width="1.5" opacity=".7"/>
-        <text x="16" y="27" fill="#5dff9a" font-family="monospace" font-size="13" font-weight="bold">SPRZĘT :: RADIO</text>
-        <line x1="16" y1="35" x2="304" y2="35" stroke="#3aff8a" opacity=".4"/>
-        <g stroke="#7dffb0" stroke-width="2" fill="none">
-          <rect x="32" y="44" width="30" height="48" rx="3" fill="#3aff8a" fill-opacity=".12"/>
-          <line x1="47" y1="44" x2="47" y2="33"/><circle cx="47" cy="31" r="2.5" fill="#7dffb0"/>
-          <rect x="37" y="50" width="20" height="12" fill="#3aff8a" fill-opacity=".2"/>
-          <circle cx="43" cy="76" r="3.5"/><circle cx="55" cy="76" r="3.5"/>
-          <path d="M 72 56 Q 85 64 72 72" opacity=".8"/>
-          <path d="M 80 50 Q 99 64 80 78" opacity=".55"/>
-        </g>
-        <text x="155" y="56" fill="#ffe87d" font-family="monospace" font-size="12">+ szum: coś jest blisko</text>
-        <text x="155" y="74" fill="#ff9a9a" font-family="monospace" font-size="12">- włączone zdradza Cię</text>
-        <text x="155" y="94" fill="#5dff9a" font-family="monospace" font-size="11">jak Silent Hill / STALKER</text>
-      </svg>
-    </div>
-    <div class="icard-txt">
-      <h3>Radio</h3>
-      <p>Działa w obie strony. Szum ostrzega, że coś jest blisko. Ale włączone, nadaje Twoją pozycję temu czemuś. Słuchać dalej czy oślepnąć?</p>
-    </div>
-  </div>
-
-  <div class="icard reveal">
-    <div class="icard-img">
-      <svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
-        <rect width="320" height="130" fill="#03110a"/>
-        <rect x="6" y="6" width="308" height="118" fill="none" stroke="#3aff8a" stroke-width="1.5" opacity=".7"/>
-        <text x="16" y="27" fill="#5dff9a" font-family="monospace" font-size="13" font-weight="bold">SPRZĘT :: ŁOM</text>
-        <line x1="16" y1="35" x2="304" y2="35" stroke="#3aff8a" opacity=".4"/>
-        <g stroke="#7dffb0" stroke-width="3" fill="none" stroke-linecap="round">
-          <path d="M 44 94 L 82 54 Q 87 47 80 43 Q 72 41 68 49"/>
-          <path d="M 44 94 L 49 102"/>
-        </g>
-        <text x="120" y="58" fill="#ffe87d" font-family="monospace" font-size="12">! cicha broń</text>
-        <text x="120" y="76" fill="#9accff" font-family="monospace" font-size="12">! podważa drzwi</text>
-        <text x="120" y="94" fill="#9accff" font-family="monospace" font-size="12">! dobija bez kul</text>
-      </svg>
-    </div>
-    <div class="icard-txt">
-      <h3>Łom</h3>
-      <p>Cicha broń bez huku. Podważa zablokowane drzwi i skrzynie. Dobija leżącego wroga bez marnowania naboju. Trzy problemy, jedno narzędzie.</p>
-    </div>
-  </div>
+<hr class="divider"><div class="section reveal">
+<div class="sectlabel">07 // GODZINA „W"</div>
+<h2>Masz czas do zmroku</h2>
+<p>I tu zaczyna się prawdziwy horror. Za dnia strefa jest groźna, ale czytelna. Tyle że dzień się kończy. Po piętnastu minutach świat barwi się na krwawą pomarańcz — to ostrzeżenie. Po dwudziestu światło otoczenia spada do zera, niebo czernieje. Nadchodzi godzina „W": Twoja ostatnia szansa, by dotrzeć do wyjścia.</p>
+<div class="diagram"><svg style="width:100%;height:auto;display:block" viewBox="0 0 920 520" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="cf_cf-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#04140a"/><stop offset="55%" stop-color="#031006"/><stop offset="100%" stop-color="#020c05"/>
+  </linearGradient>
+  <radialGradient id="cf_cf-vig" cx="50%" cy="50%" r="74%">
+    <stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <filter id="cf_cf-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="cf_cf-glowsoft"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="cf_cf-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 L0 0 0 30" fill="none" stroke="#3aff8a" stroke-width="0.5" opacity="0.18"/></pattern>
+  <pattern id="cf_cf-scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.16"/></pattern>
+</defs>
+<rect width="920" height="520" fill="url(#cf_cf-bg)"/><rect width="920" height="520" fill="url(#cf_cf-grid)"/><path d="M14 40 L14 14 L40 14" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#cf_cf-glow)"/><path d="M906 40 L906 14 L880 14" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#cf_cf-glow)"/><path d="M14 480 L14 506 L40 506" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#cf_cf-glow)"/><path d="M906 480 L906 506 L880 506" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#cf_cf-glow)"/>
+<text x="34" y="48" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="18" font-weight="bold" filter="url(#cf_cf-glow)">/NV/ZEGAR_STREFY_</text>
+<text x="890" y="48" fill="#ff5d5d" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="end" filter="url(#cf_cf-glow)">[ MASZ CZAS DO ZMROKU ]</text>
+<rect x="34" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="58" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="82" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="106" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="130" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="154" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="178" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="202" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="226" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="250" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="274" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="298" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="322" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="346" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="370" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="394" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="418" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="442" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="466" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="490" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/>
+<g filter="url(#cf_cf-glow)">
+<path d="M144 406 A150 150 0 0 1 144 194" stroke="#3aff8a" stroke-width="14" fill="none" opacity="0.9"/>
+<path d="M144 194 A150 150 0 0 1 301 159" stroke="#ffd24a" stroke-width="14" fill="none" opacity="0.9"/>
+<path d="M301 159 A150 150 0 0 1 391 249" stroke="#ff8a2a" stroke-width="14" fill="none" opacity="0.9"/>
+<path d="M391 249 A150 150 0 0 1 144 406" stroke="#ff3a3a" stroke-width="14" fill="none" opacity="0.9"/>
+<line x1="378" y1="300" x2="370" y2="300" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="374" y1="333" x2="366" y2="331" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="361" y1="364" x2="354" y2="360" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="341" y1="391" x2="335" y2="385" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="314" y1="411" x2="310" y2="404" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="283" y1="424" x2="281" y2="416" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="250" y1="428" x2="250" y2="420" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="217" y1="424" x2="219" y2="416" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="186" y1="411" x2="190" y2="404" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="159" y1="391" x2="165" y2="385" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="139" y1="364" x2="146" y2="360" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="126" y1="333" x2="134" y2="331" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="122" y1="300" x2="130" y2="300" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="126" y1="267" x2="134" y2="269" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="139" y1="236" x2="146" y2="240" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="159" y1="209" x2="165" y2="215" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="186" y1="189" x2="190" y2="196" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="217" y1="176" x2="219" y2="184" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="250" y1="172" x2="250" y2="180" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="283" y1="176" x2="281" y2="184" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="314" y1="189" x2="310" y2="196" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="341" y1="209" x2="335" y2="215" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="361" y1="236" x2="354" y2="240" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="374" y1="267" x2="366" y2="269" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+<line x1="250" y1="300" x2="222" y2="194" stroke="#fff" stroke-width="3" class="cf-needle"/>
+<circle cx="250" cy="300" r="6" fill="#fff"/>
+<text x="250" y="420" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="22" text-anchor="middle" font-weight="bold">17:42</text>
+<text x="250" y="440" fill="#ff8a2a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="middle">DO ZMROKU: 00:18</text>
+</g>
+<g filter="url(#cf_cf-glow)" font-family="DejaVu Sans Mono, monospace">
+<rect x="520" y="130" width="350" height="60" fill="#7dffb0" fill-opacity="0.05" stroke="#7dffb0" stroke-width="1.5" opacity="0.85"/>
+<circle cx="542" cy="160" r="8" fill="none" stroke="#7dffb0" stroke-width="2"/><circle cx="542" cy="160" r="3" fill="#7dffb0"/>
+<text x="565" y="156" fill="#7dffb0" font-size="15" font-weight="bold">DZIEŃ</text>
+<text x="565" y="175" fill="#7dffb0" font-size="10" opacity="0.85">widzisz wszystko · strefa czytelna</text>
+</g>
+<g filter="url(#cf_cf-glow)" font-family="DejaVu Sans Mono, monospace">
+<rect x="520" y="208" width="350" height="60" fill="#ffd24a" fill-opacity="0.05" stroke="#ffd24a" stroke-width="1.5" opacity="0.85"/>
+<circle cx="542" cy="238" r="8" fill="none" stroke="#ffd24a" stroke-width="2"/><circle cx="542" cy="238" r="3" fill="#ffd24a"/>
+<text x="565" y="234" fill="#ffd24a" font-size="15" font-weight="bold">ZMIERZCH</text>
+<text x="565" y="253" fill="#ffd24a" font-size="10" opacity="0.85">cienie się wydłużają · światła ubywa</text>
+</g>
+<g filter="url(#cf_cf-glow)" font-family="DejaVu Sans Mono, monospace">
+<rect x="520" y="286" width="350" height="60" fill="#ff8a2a" fill-opacity="0.05" stroke="#ff8a2a" stroke-width="1.5" opacity="0.85"/>
+<circle cx="542" cy="316" r="8" fill="none" stroke="#ff8a2a" stroke-width="2"/><circle cx="542" cy="316" r="3" fill="#ff8a2a"/>
+<text x="565" y="312" fill="#ff8a2a" font-size="15" font-weight="bold">GODZINA "W"</text>
+<text x="565" y="331" fill="#ff8a2a" font-size="10" opacity="0.85">ostatnia szansa na wyjście</text>
+</g>
+<g filter="url(#cf_cf-glow)" font-family="DejaVu Sans Mono, monospace">
+<rect x="520" y="364" width="350" height="60" fill="#ff3a3a" fill-opacity="0.05" stroke="#ff3a3a" stroke-width="1.5" opacity="0.85"/>
+<circle cx="542" cy="394" r="8" fill="none" stroke="#ff3a3a" stroke-width="2"/><circle cx="542" cy="394" r="3" fill="#ff3a3a"/>
+<text x="565" y="390" fill="#ff3a3a" font-size="15" font-weight="bold">NOC</text>
+<text x="565" y="409" fill="#ff3a3a" font-size="10" opacity="0.85">ambient = 0.0 · budzi się to, co śpi</text>
+</g>
+<text x="460" y="494" fill="#ff9a9a" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle" filter="url(#cf_cf-glow)">&gt; ŚWIATŁO TO BEZPIECZEŃSTWO. ŚWIATŁO TO TEŻ CEL._</text>
+<rect width="920" height="520" fill="url(#cf_cf-scan)"/><rect width="920" height="520" fill="url(#cf_cf-vig)"/>
+</svg><div class="dcap">ZEGAR STREFY — radialny cykl dobowy. Faza zielona to dzień, żółta zmierzch, pomarańczowa godzina „W", czerwona noc. Tarcza odlicza realny czas wyprawy do zmroku.</div></div>
+<p>Bo w nocy budzi się to, co za dnia śpi. Anomalie i legowiska potworów stają się dostępne — i widoczne — dopiero po zmroku. Ten sam fragment mapy w dzień, o zmierzchu i w pełnej ciemności to funkcjonalnie trzy różne mapy: inna widoczność, inne aktywne stwory, inne ryzyko. Najtańszy mnożnik powtarzalności w całym projekcie, a jednocześnie najsilniejszy generator grozy.</p>
+</div><hr class="divider"><div class="section reveal">
+<div class="sectlabel">08 // BESTIARIUSZ</div>
+<h2>Bestie z folkloru — każdą inaczej</h2>
+<p>Potwory nie są generycznymi „mutantami" — to istoty z polskiego i słowiańskiego folkloru. Żadna z nich nie dostaje własnego, osobnego systemu: każda <em>nadużywa systemu zbudowanego dla ludzi lub otoczenia</em> (wykrywanie, poziomy światła, hałas, rytuał zapisu). Ludzie grają według reguł wojskowej symulacji; potwory są tym, co się dzieje, gdy te reguły przestają obowiązywać.</p>
+<div class="dcard-grid">
+<div class="dcard red"><svg style="width:100%;height:auto;display:block" viewBox="0 0 380 300" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="cs_c_strzyga-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#04140a"/><stop offset="55%" stop-color="#031006"/><stop offset="100%" stop-color="#020c05"/>
+  </linearGradient>
+  <radialGradient id="cs_c_strzyga-vig" cx="50%" cy="50%" r="74%">
+    <stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <filter id="cs_c_strzyga-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="cs_c_strzyga-glowsoft"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="cs_c_strzyga-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 L0 0 0 30" fill="none" stroke="#ff5d5d" stroke-width="0.5" opacity="0.18"/></pattern>
+  <pattern id="cs_c_strzyga-scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.16"/></pattern>
+</defs>
+<rect width="380" height="300" fill="url(#cs_c_strzyga-bg)"/>
+<rect width="380" height="300" fill="url(#cs_c_strzyga-grid)"/>
+<rect x="8" y="8" width="364" height="284" fill="none" stroke="#ff5d5d" stroke-width="1.5" opacity="0.7"/>
+<text x="20" y="32" fill="#ff5d5d" font-family="DejaVu Sans Mono, monospace" font-size="13" font-weight="bold" filter="url(#cs_c_strzyga-glow)">AKTA :: STRZYGA</text>
+<line x1="20" y1="40" x2="360" y2="40" stroke="#ff5d5d" opacity="0.4"/>
+<g filter="url(#cs_c_strzyga-glow)" stroke="#ff5d5d" stroke-width="1.8" fill="none">
+<ellipse cx="120" cy="180" rx="34" ry="46" fill="#ff5d5d" fill-opacity="0.05"/>
+<path d="M86 180 L120 134 L154 180 L120 226 Z"/>
+<path d="M96 150 L144 210 M144 150 L96 210"/>
+<circle cx="120" cy="118" r="18"/>
+<path d="M102 118 L138 118 M120 100 L120 136"/>
+</g><circle cx="113" cy="116" r="3.5" fill="#ff3a3a" filter="url(#cs_c_strzyga-glowsoft)" class="ds-eye"/><circle cx="127" cy="116" r="3.5" fill="#ff3a3a" filter="url(#cs_c_strzyga-glowsoft)" class="ds-eye"/>
+<g filter="url(#cs_c_strzyga-glow)" stroke="#ff5d5d" stroke-width="1.8" fill="none"><path d="M90 170 L62 198 L70 214"/><path d="M150 170 L178 198 L170 214"/></g>
+<g filter="url(#cs_c_strzyga-glow)"><line x1="120" y1="100" x2="200" y2="80" stroke="#ff5d5d" stroke-width="1.2" opacity="0.6"/><circle cx="120" cy="100" r="2.5" fill="#ff5d5d"/><text x="206" y="84" fill="#ff5d5d" font-family="DejaVu Sans Mono, monospace" font-size="9">PUNKT SŁABY</text></g>
+<text x="360" y="70" fill="#ff9a9a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#cs_c_strzyga-glow)">nie ginie raz</text>
+<text x="360" y="92" fill="#ff9a9a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#cs_c_strzyga-glow)">podnosi się</text>
+<text x="360" y="114" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#cs_c_strzyga-glow)">finisher z bliska</text>
+<text x="360" y="136" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#cs_c_strzyga-glow)">BOSS</text>
+<rect width="380" height="300" fill="url(#cs_c_strzyga-scan)"/>
+</svg><div class="body"><h3>Strzyga — „nie zostaje martwa"</h3><p>Pada po serii strzałów — ale to nie koniec. Wchodzi w stan powalenia i podnosi się, jeśli nie dobijesz jej z bliska, własnoręcznie, w wąskim oknie czasu. Pierwszy raz, gdy wstaje, ma być ciosem w brzuch. Podejście do leżącego ciała jest głośne i odsłaniające — pytanie zawsze brzmi: dobić czy spalić nabój z dystansu i ryzykować, że wstanie.</p><div class="rule">ROLA: boss demo // REGUŁA: finisher z bliska, płacony za każdym razem</div></div></div>
+<div class="dcard red"><svg style="width:100%;height:auto;display:block" viewBox="0 0 380 300" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="cd_c_dziki-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#04140a"/><stop offset="55%" stop-color="#031006"/><stop offset="100%" stop-color="#020c05"/>
+  </linearGradient>
+  <radialGradient id="cd_c_dziki-vig" cx="50%" cy="50%" r="74%">
+    <stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <filter id="cd_c_dziki-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="cd_c_dziki-glowsoft"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="cd_c_dziki-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 L0 0 0 30" fill="none" stroke="#ff5d5d" stroke-width="0.5" opacity="0.18"/></pattern>
+  <pattern id="cd_c_dziki-scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.16"/></pattern>
+</defs>
+<rect width="380" height="300" fill="url(#cd_c_dziki-bg)"/>
+<rect width="380" height="300" fill="url(#cd_c_dziki-grid)"/>
+<rect x="8" y="8" width="364" height="284" fill="none" stroke="#ff5d5d" stroke-width="1.5" opacity="0.7"/>
+<text x="20" y="32" fill="#ff5d5d" font-family="DejaVu Sans Mono, monospace" font-size="13" font-weight="bold" filter="url(#cd_c_dziki-glow)">AKTA :: DZIKI</text>
+<line x1="20" y1="40" x2="360" y2="40" stroke="#ff5d5d" opacity="0.4"/>
+<g filter="url(#cd_c_dziki-glow)" stroke="#ff5d5d" stroke-width="1.8" fill="none">
+<path d="M80 180 L110 154 L170 158 L188 178 L170 198 L90 198 Z" fill="#ff5d5d" fill-opacity="0.05"/>
+<path d="M110 154 L120 198 M150 156 L145 198 M80 180 L170 158"/>
+<path d="M170 158 L202 168 L208 184 L188 178"/>
+<path d="M204 182 L216 190 M202 174 L214 168"/>
+<path d="M90 198 L82 224 M115 198 L122 224 M145 198 L152 224 M168 198 L160 224"/>
+</g>
+<circle cx="198" cy="172" r="3" fill="#ff3a3a" filter="url(#cd_c_dziki-glowsoft)"/>
+<g filter="url(#cd_c_dziki-glow)" stroke="#ffd24a" stroke-width="1.5" opacity="0.6" class="ds-speed"><line x1="60" y1="170" x2="80" y2="170"/><line x1="52" y1="180" x2="76" y2="180"/><line x1="58" y1="190" x2="80" y2="190"/></g>
+<text x="360" y="70" fill="#ff9a9a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#cd_c_dziki-glow)">SZARŻA pełnym biegiem</text>
+<text x="360" y="92" fill="#ff9a9a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#cd_c_dziki-glow)">nie zwalnia od kul</text>
+<text x="360" y="114" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#cd_c_dziki-glow)">żelazo · cisza</text>
+<text x="360" y="136" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#cd_c_dziki-glow)">BESTIA</text>
+<rect width="380" height="300" fill="url(#cd_c_dziki-scan)"/>
+</svg><div class="body"><h3>Dziki — mutant, szarża</h3><p>Nie strzela. Szarżuje. Biegnie prosto na Ciebie z pełnego sprintu i nie zatrzymuje się na ostrzał. Jedynym wyjściem jest zejście z linii, ogień zaporowy albo wiedza, gdzie nie wchodzić. To melee-charger nocnego zagrożenia — folklorowy „pies polny", nie generyczny mutant. Folk-reguła: żelazo, cisza, nie naruszaj jego rewiru.</p><div class="rule">ROLA: presja nocna // KANAŁ: nadużywa hałasu i pościgu</div></div></div>
+<div class="dcard yellow"><svg style="width:100%;height:auto;display:block" viewBox="0 0 380 300" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="cp_c_poludnica-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#04140a"/><stop offset="55%" stop-color="#031006"/><stop offset="100%" stop-color="#020c05"/>
+  </linearGradient>
+  <radialGradient id="cp_c_poludnica-vig" cx="50%" cy="50%" r="74%">
+    <stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <filter id="cp_c_poludnica-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="cp_c_poludnica-glowsoft"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="cp_c_poludnica-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 L0 0 0 30" fill="none" stroke="#ffd24a" stroke-width="0.5" opacity="0.18"/></pattern>
+  <pattern id="cp_c_poludnica-scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.16"/></pattern>
+</defs>
+<rect width="380" height="300" fill="url(#cp_c_poludnica-bg)"/>
+<rect width="380" height="300" fill="url(#cp_c_poludnica-grid)"/>
+<rect x="8" y="8" width="364" height="284" fill="none" stroke="#ffd24a" stroke-width="1.5" opacity="0.7"/>
+<text x="20" y="32" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="13" font-weight="bold" filter="url(#cp_c_poludnica-glow)">AKTA :: POŁUDNICA</text>
+<line x1="20" y1="40" x2="360" y2="40" stroke="#ffd24a" opacity="0.4"/>
+<circle cx="120" cy="180" r="70" fill="#ffd24a" fill-opacity="0.06" filter="url(#cp_c_poludnica-glowsoft)"/>
+<g filter="url(#cp_c_poludnica-glow)" stroke="#ffd24a" stroke-width="1.2" opacity="0.5">
+<line x1="178" y1="180" x2="192" y2="180"/>
+<line x1="170" y1="209" x2="182" y2="216"/>
+<line x1="149" y1="230" x2="156" y2="242"/>
+<line x1="120" y1="238" x2="120" y2="252"/>
+<line x1="91" y1="230" x2="84" y2="242"/>
+<line x1="70" y1="209" x2="58" y2="216"/>
+<line x1="62" y1="180" x2="48" y2="180"/>
+<line x1="70" y1="151" x2="58" y2="144"/>
+<line x1="91" y1="130" x2="84" y2="118"/>
+<line x1="120" y1="122" x2="120" y2="108"/>
+<line x1="149" y1="130" x2="156" y2="118"/>
+<line x1="170" y1="151" x2="182" y2="144"/>
+</g>
+<g filter="url(#cp_c_poludnica-glow)" stroke="#ffd24a" stroke-width="1.8" fill="none">
+<ellipse cx="120" cy="130" rx="11" ry="16"/>
+<line x1="120" y1="146" x2="120" y2="220"/>
+<path d="M120 160 L94 178 M120 160 L146 178"/>
+<path d="M120 220 L106 252 M120 220 L134 252"/>
+<path d="M146 178 Q164 168 160 148"/>
+</g>
+<text x="360" y="70" fill="#ffe87d" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#cp_c_poludnica-glow)">poluje w świetle</text>
+<text x="360" y="92" fill="#ffe87d" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#cp_c_poludnica-glow)">intangibilna w cieniu</text>
+<text x="360" y="114" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#cp_c_poludnica-glow)">mrok = schronienie</text>
+<text x="360" y="136" fill="#ff9a2a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#cp_c_poludnica-glow)">FOLKLOR</text>
+<rect width="380" height="300" fill="url(#cp_c_poludnica-scan)"/>
+</svg><div class="body"><h3>Południca — odwraca zasady</h3><p>Może manifestować się i działać wyłącznie w pełnym świetle — w słońcu i blasku Twojej latarki. W cieniu jest nieobecna, nietykalna. Odwraca więc bezpieczeństwo światła do góry nogami: oświetlone miejsca, których używasz do walki z ludźmi, stają się jej terenem łowieckim. Ciemność, której się bałeś — jedyne miejsce, gdzie nie może za Tobą pójść.</p><div class="rule">KANAŁ: brama na poziom światła otoczenia (nie detekcja)</div></div></div>
+<div class="dcard blue"><svg style="width:100%;height:auto;display:block" viewBox="0 0 380 300" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="cb_c_byt-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#04140a"/><stop offset="55%" stop-color="#031006"/><stop offset="100%" stop-color="#020c05"/>
+  </linearGradient>
+  <radialGradient id="cb_c_byt-vig" cx="50%" cy="50%" r="74%">
+    <stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <filter id="cb_c_byt-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="cb_c_byt-glowsoft"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="cb_c_byt-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 L0 0 0 30" fill="none" stroke="#5db0ff" stroke-width="0.5" opacity="0.18"/></pattern>
+  <pattern id="cb_c_byt-scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.16"/></pattern>
+</defs>
+<rect width="380" height="300" fill="url(#cb_c_byt-bg)"/>
+<rect width="380" height="300" fill="url(#cb_c_byt-grid)"/>
+<rect x="8" y="8" width="364" height="284" fill="none" stroke="#5db0ff" stroke-width="1.5" opacity="0.7"/>
+<text x="20" y="32" fill="#5db0ff" font-family="DejaVu Sans Mono, monospace" font-size="13" font-weight="bold" filter="url(#cb_c_byt-glow)">AKTA :: BYT W MROKU</text>
+<line x1="20" y1="40" x2="360" y2="40" stroke="#5db0ff" opacity="0.4"/>
+<path d="M76 225 Q66 135 120 125 Q170 135 160 225 Q120 241 76 225 Z" fill="#0a1830" stroke="#2a5a8a" stroke-width="2" filter="url(#cb_c_byt-glow)"/>
+<g stroke="#2a5a8a" stroke-width="1" opacity="0.6"><path d="M90 155 L150 205 M150 155 L90 205 M120 125 L120 235"/></g>
+<circle cx="108" cy="169" r="4" fill="#ff3a3a" filter="url(#cb_c_byt-glowsoft)" class="ds-eye"/><circle cx="132" cy="169" r="4" fill="#ff3a3a" filter="url(#cb_c_byt-glowsoft)" class="ds-eye"/>
+<defs><linearGradient id="cb_c_byt-bm" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#ffd24a" stop-opacity="0.5"/><stop offset="100%" stop-color="#ffd24a" stop-opacity="0"/></linearGradient></defs>
+<polygon points="260,140 200,120 200,230 260,210" fill="url(#cb_c_byt-bm)" class="ds-beam"/>
+<text x="248" y="135" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="9" text-anchor="end">TWOJE ŚWIATŁO</text>
+<text x="360" y="70" fill="#9accff" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#cb_c_byt-glow)">żyje w ciemności</text>
+<text x="360" y="92" fill="#9accff" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#cb_c_byt-glow)">ucieka od światła</text>
+<text x="360" y="114" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#cb_c_byt-glow)">para z Południcą</text>
+<text x="360" y="136" fill="#9accff" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#cb_c_byt-glow)">FOLKLOR</text>
+<rect width="380" height="300" fill="url(#cb_c_byt-scan)"/>
+</svg><div class="body"><h3>Byt w Mroku — odwrotność Południcy</h3><p>Mechaniczne przeciwieństwo Południcy. Istnieje i jest groźny tylko w pełnej ciemności — ledwie widoczna sylwetka, dźwięk i statyka w radiu. W chwili, gdy dotknie go wiązka latarki, wycofuje się i nie może działać. Światło to jego repelent. Zapuść obie istoty w jedno miejsce, a nie zostanie Ci żaden bezpieczny poziom światła: jedno karmisz blaskiem, drugie mrokiem.</p><div class="rule">PARA: z Południcą tworzy „ostrze ekonomii światła"</div></div></div>
 </div>
-
-<hr class="divider">
-
-<!-- ══ LORE ══ -->
-<div class="section reveal">
-  <h2>Świat oparty na słowiańskiej grozie</h2>
-  <p>Potwory nie są generycznymi „mutantami" — to istoty z polskiego i słowiańskiego folkloru: południca, strzyga, utopiec, leszy. A pomysł, który spina wszystko w całość, brzmi tak: <em>folklor nigdy nie był bajką — był ostrzeżeniem.</em></p>
-  <p>Ludowe przestrogi (nie wychodź w samo południe, sól próg, nie wymawiaj imienia) to pamięć po czymś, co już kiedyś się przedarło. Katastrofa z lat 80. nie stworzyła potworów — ona tylko otworzyła drzwi na nowo.</p>
-  <p>Świat opowiada się z dwóch perspektyw, które nigdy się nie zgadzają: zimnowojennych raportów wojskowych i wiejskich zapisków pełnych zabobonu. Prawda leży gdzieś pomiędzy — i nigdy nie pada wprost.</p>
-
-  <div class="specbox">
-    <div class="spec-title">W SKRÓCIE</div>
-    <div class="specrow"><span class="k">GATUNEK</span><span class="v">Taktyczny extraction shooter / survival horror, dla jednego gracza</span></div>
-    <div class="specrow"><span class="k">WIDOK</span><span class="v">Z góry, ukośny — estetyka PS1/PS2; dźwięk ważniejszy niż grafika</span></div>
-    <div class="specrow"><span class="k">ŚWIAT</span><span class="v">Wschodni Blok, lata 80. — słowiański folklor + sci-fi + groza w stylu Lovecrafta</span></div>
-    <div class="specrow"><span class="k">SÓL</span><span class="v">Pętla wejdź–szukaj–przetrwaj–wyjdź; jeden ciągły obszar; godzina „W"</span></div>
-    <div class="specrow"><span class="k">PLAN</span><span class="v">Prototyp → darmowe demo → wczesny dostęp</span></div>
-    <div class="specrow"><span class="k">W KLIMACIE</span><span class="v">STALKER · Zero Sievert · Tarkov · Darkwood · Signalis · Silent Hill</span></div>
-  </div>
+<h3>…i to, co jeszcze czeka w mroku</h3>
+<table class="ttable">
+<tr><th>ISTOTA</th><th>JAK ŁAMIE ZASADY</th></tr>
+<tr><td>Ślepy łowca</td><td>nie rejestruje Cię wzrokiem — tylko po dźwięku. Odwraca grę w skradanie.</td></tr>
+<tr><td>Budzony hałasem</td><td>śpi, dopóki Twój hałas nie przekroczy progu. Broń palna go woła — wymusza cichy ekwipunek.</td></tr>
+<tr><td>Widmo noktowizji</td><td>widoczne wyłącznie przez ziarnisty filtr noktowizji. Gołym okiem — nie istnieje.</td></tr>
+<tr><td>Leszy</td><td>nie walczy: przekłamuje mapę w tablecie, odwraca kierunki. Antagonista nawigacji.</td></tr>
+<tr><td>Mamuna</td><td>apeksowy drapieżnik nocy, ciągnie do stacji zapisu — sam rytuał zapisu staje się polowaniem.</td></tr>
+</table>
+<p class="dim">Osobna rodzina „sabotażystów" atakuje nie Twoje HP, lecz Twoją biegłość — psuje rytm przeładowania, zwiększa zacięcia broni, zatruwa zapis. W symulacji wojskowej mistrzostwo systemów JEST Twoją mocą; one czynią je zawodnym.</p>
+</div><hr class="divider"><div class="section reveal">
+<div class="sectlabel">09 // ARSENAŁ</div>
+<h2>Broń i sprzęt — wszystko ma drugie dno</h2>
+<p>Broń nie jest tu liniową drabinką „coraz większych liczb". Każda pozostaje sensowna do końca gry, bo liczy się <em>rola</em>, nie surowa moc. Pistolet trafia równie mocno co karabin — jest tylko mniej celny na dystans. Za to dobywasz go błyskawicznie i używasz jedną ręką, gdy w drugiej trzymasz latarkę albo radio. Długa broń w ciasnym korytarzu „nie chce się podnieść" — to powód, by sięgnąć po broń boczną.</p>
+<div class="diagram"><svg style="width:100%;height:auto;display:block" viewBox="0 0 920 500" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="wp_wp-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#04140a"/><stop offset="55%" stop-color="#031006"/><stop offset="100%" stop-color="#020c05"/>
+  </linearGradient>
+  <radialGradient id="wp_wp-vig" cx="50%" cy="50%" r="74%">
+    <stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <filter id="wp_wp-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="wp_wp-glowsoft"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="wp_wp-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 L0 0 0 30" fill="none" stroke="#3aff8a" stroke-width="0.5" opacity="0.18"/></pattern>
+  <pattern id="wp_wp-scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.16"/></pattern>
+</defs>
+<rect width="920" height="500" fill="url(#wp_wp-bg)"/><rect width="920" height="500" fill="url(#wp_wp-grid)"/><path d="M14 40 L14 14 L40 14" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#wp_wp-glow)"/><path d="M906 40 L906 14 L880 14" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#wp_wp-glow)"/><path d="M14 460 L14 486 L40 486" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#wp_wp-glow)"/><path d="M906 460 L906 486 L880 486" stroke="#3aff8a" stroke-width="2.5" fill="none" filter="url(#wp_wp-glow)"/>
+<text x="34" y="48" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="18" font-weight="bold" filter="url(#wp_wp-glow)">/NV/SCHEMAT_BRONI_</text>
+<text x="890" y="48" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="end" opacity="0.8">AK-PATTERN // RĘCZNY FSM</text>
+<rect x="34" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="58" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="82" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="106" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="130" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="154" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="178" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="202" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="226" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="250" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="274" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="298" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="322" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="346" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="370" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="394" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="418" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="442" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="466" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/><rect x="490" y="58" width="15" height="4" fill="#3aff8a" opacity="0.6"/>
+<g filter="url(#wp_wp-glow)" stroke="#7dffb0" stroke-width="2" fill="none">
+<path d="M280 210 L560 210 L560 228 L450 228 L450 240 L400 240 L400 228 L280 228 Z" fill="#3aff8a" fill-opacity="0.06"/>
+<line x1="560" y1="216" x2="640" y2="216" stroke-width="3"/>
+<rect x="590" y="206" width="20" height="14" fill="none"/>
+<path d="M400 240 L390 280 L410 280 L418 240"/>
+<path d="M280 210 L230 202 L230 236 L280 228"/>
+</g>
+<g filter="url(#wp_wp-glow)" stroke="#7dffb0" stroke-width="2" fill="none">
+<path d="M450 260 L450 320 Q450 330 462 328 L480 322 L480 258 Z" fill="#3aff8a" fill-opacity="0.06"/>
+<line x1="454" y1="266" x2="476" y2="264" stroke="#ffd24a" stroke-width="2" opacity="0.8"/>
+<line x1="454" y1="277" x2="476" y2="275" stroke="#ffd24a" stroke-width="2" opacity="0.8"/>
+<line x1="454" y1="288" x2="476" y2="286" stroke="#ffd24a" stroke-width="2" opacity="0.8"/>
+<line x1="454" y1="299" x2="476" y2="297" stroke="#ffd24a" stroke-width="2" opacity="0.8"/>
+<line x1="454" y1="310" x2="476" y2="308" stroke="#ffd24a" stroke-width="2" opacity="0.8"/>
+</g>
+<line x1="465" y1="240" x2="465" y2="258" stroke="#3aff8a" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+<g filter="url(#wp_wp-glow)">
+<line x1="640" y1="216" x2="690" y2="190" stroke="#ffd24a" stroke-width="1.3" opacity="0.7"/>
+<circle cx="640" cy="216" r="3" fill="#ffd24a"/>
+<text x="698" y="194" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="start">LUFA</text>
+</g>
+<g filter="url(#wp_wp-glow)">
+<line x1="500" y1="219" x2="690" y2="250" stroke="#ffd24a" stroke-width="1.3" opacity="0.7"/>
+<circle cx="500" cy="219" r="3" fill="#ffd24a"/>
+<text x="698" y="254" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="start">KOMORA</text>
+</g>
+<g filter="url(#wp_wp-glow)">
+<line x1="470" y1="300" x2="690" y2="310" stroke="#ffd24a" stroke-width="1.3" opacity="0.7"/>
+<circle cx="470" cy="300" r="3" fill="#ffd24a"/>
+<text x="698" y="314" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="start">MAGAZYNEK</text>
+</g>
+<g filter="url(#wp_wp-glow)">
+<line x1="400" y1="270" x2="240" y2="300" stroke="#7dffb0" stroke-width="1.3" opacity="0.7"/>
+<circle cx="400" cy="270" r="3" fill="#7dffb0"/>
+<text x="232" y="304" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="end">CHWYT</text>
+</g>
+<g filter="url(#wp_wp-glow)">
+<line x1="240" y1="219" x2="180" y2="195" stroke="#7dffb0" stroke-width="1.3" opacity="0.7"/>
+<circle cx="240" cy="219" r="3" fill="#7dffb0"/>
+<text x="172" y="199" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="end">KOLBA</text>
+</g>
+<text x="60" y="380" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="13" font-weight="bold" filter="url(#wp_wp-glow)">PRZEŁADUNEK :: 3 TAKTY</text>
+<g filter="url(#wp_wp-glow)">
+<rect x="80" y="400" width="180" height="44" fill="#7dffb0" fill-opacity="0.05" stroke="#7dffb0" stroke-width="1.6"/>
+<circle cx="104" cy="422" r="14" fill="none" stroke="#7dffb0" stroke-width="2"/><text x="104" y="427" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" font-weight="bold">1</text>
+<text x="125" y="427" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="12">WYRZUĆ MAG</text>
+</g>
+<polygon points="270,422 285,415 285,429" fill="#3aff8a" filter="url(#wp_wp-glow)"/>
+<g filter="url(#wp_wp-glow)">
+<rect x="330" y="400" width="180" height="44" fill="#ffd24a" fill-opacity="0.05" stroke="#ffd24a" stroke-width="1.6"/>
+<circle cx="354" cy="422" r="14" fill="none" stroke="#ffd24a" stroke-width="2"/><text x="354" y="427" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" font-weight="bold">2</text>
+<text x="375" y="427" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="12">WSUŃ NOWY</text>
+</g>
+<polygon points="520,422 535,415 535,429" fill="#3aff8a" filter="url(#wp_wp-glow)"/>
+<g filter="url(#wp_wp-glow)">
+<rect x="580" y="400" width="180" height="44" fill="#ff8a2a" fill-opacity="0.05" stroke="#ff8a2a" stroke-width="1.6"/>
+<circle cx="604" cy="422" r="14" fill="none" stroke="#ff8a2a" stroke-width="2"/><text x="604" y="427" fill="#ff8a2a" font-family="DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" font-weight="bold">3</text>
+<text x="625" y="427" fill="#ff8a2a" font-family="DejaVu Sans Mono, monospace" font-size="12">PRZEŁADUJ</text>
+</g>
+<text x="870" y="427" fill="#ff5d5d" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#wp_wp-glow)">ZACIĘCIE → RĘCZNY CLEAR</text>
+<rect width="920" height="500" fill="url(#wp_wp-scan)"/><rect width="920" height="500" fill="url(#wp_wp-vig)"/>
+</svg><div class="dcap">SCHEMAT BRONI — rozłożony karabin z opisem podzespołów i prześwietleniem magazynka. Pod spodem trzytaktowy rytm ręcznego przeładowania; zacięcie usuwasz osobną sekwencją.</div></div>
+<p>Kamera „odpycha się" w stronę celowania zależnie od broni: pistolet ~10%, snajperka do 300% — widzisz daleko przez lunetę, ale ekran wokół Ciebie ciemnieje i powstaje martwe pole tuż obok. Jeden mechanizm robi za rozwiązanie problemu „zabili mnie spoza ekranu", za kompromis ryzyka i za budowanie grozy naraz.</p>
+<div class="dcard-grid">
+<div class="dcard blue"><svg style="width:100%;height:auto;display:block" viewBox="0 0 380 300" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="if_i_flash-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#04140a"/><stop offset="55%" stop-color="#031006"/><stop offset="100%" stop-color="#020c05"/>
+  </linearGradient>
+  <radialGradient id="if_i_flash-vig" cx="50%" cy="50%" r="74%">
+    <stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <filter id="if_i_flash-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="if_i_flash-glowsoft"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="if_i_flash-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 L0 0 0 30" fill="none" stroke="#3aff8a" stroke-width="0.5" opacity="0.18"/></pattern>
+  <pattern id="if_i_flash-scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.16"/></pattern>
+</defs>
+<rect width="380" height="300" fill="url(#if_i_flash-bg)"/>
+<rect width="380" height="300" fill="url(#if_i_flash-grid)"/>
+<rect x="8" y="8" width="364" height="284" fill="none" stroke="#3aff8a" stroke-width="1.5" opacity="0.7"/>
+<text x="20" y="32" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="13" font-weight="bold" filter="url(#if_i_flash-glow)">AKTA :: LATARKA</text>
+<line x1="20" y1="40" x2="360" y2="40" stroke="#3aff8a" opacity="0.4"/>
+<g filter="url(#if_i_flash-glow)" stroke="#3aff8a" stroke-width="2" fill="none">
+<rect x="70" y="156" width="55" height="28" rx="3" fill="#3aff8a" fill-opacity="0.06"/>
+<path d="M125 152 L140 160 L140 180 L125 188 Z" fill="#3aff8a" fill-opacity="0.1"/>
+<line x1="70" y1="170" x2="58" y2="170"/>
+</g>
+<defs><linearGradient id="if_i_flash-bm" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ffd24a" stop-opacity="0.55"/><stop offset="100%" stop-color="#ffd24a" stop-opacity="0"/></linearGradient></defs>
+<polygon points="140,160 240,126 240,214 140,180" fill="url(#if_i_flash-bm)" class="ds-beam"/>
+<text x="360" y="70" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#if_i_flash-glow)">+ widzisz w mroku</text>
+<text x="360" y="92" fill="#ff9a9a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#if_i_flash-glow)">- cel z daleka</text>
+<text x="360" y="114" fill="#9accff" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#if_i_flash-glow)">! oślepia z bliska</text>
+<text x="360" y="136" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#if_i_flash-glow)">! odgania Byt</text>
+<rect width="380" height="300" fill="url(#if_i_flash-scan)"/>
+</svg><div class="body"><h3>Latarka — najbardziej wszechstronna</h3><p>Pozwala widzieć, ale pożera baterię i maluje Cię wrogom. Z bliska, wycelowana w twarz, oślepia. Odgania Byt w Mroku. Tyle decyzji w jednej rzeczy — i wszystkie naraz, w czasie rzeczywistym.</p><div class="rule">POZIOMY ŚWIATŁA: 0–6 // każdy to inny kompromis widzenia</div></div></div>
+<div class="dcard yellow"><svg style="width:100%;height:auto;display:block" viewBox="0 0 380 300" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="ir_i_radio2-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#04140a"/><stop offset="55%" stop-color="#031006"/><stop offset="100%" stop-color="#020c05"/>
+  </linearGradient>
+  <radialGradient id="ir_i_radio2-vig" cx="50%" cy="50%" r="74%">
+    <stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <filter id="ir_i_radio2-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="ir_i_radio2-glowsoft"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="ir_i_radio2-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 L0 0 0 30" fill="none" stroke="#3aff8a" stroke-width="0.5" opacity="0.18"/></pattern>
+  <pattern id="ir_i_radio2-scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.16"/></pattern>
+</defs>
+<rect width="380" height="300" fill="url(#ir_i_radio2-bg)"/>
+<rect width="380" height="300" fill="url(#ir_i_radio2-grid)"/>
+<rect x="8" y="8" width="364" height="284" fill="none" stroke="#3aff8a" stroke-width="1.5" opacity="0.7"/>
+<text x="20" y="32" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="13" font-weight="bold" filter="url(#ir_i_radio2-glow)">AKTA :: RADIO</text>
+<line x1="20" y1="40" x2="360" y2="40" stroke="#3aff8a" opacity="0.4"/>
+<g filter="url(#ir_i_radio2-glow)" stroke="#3aff8a" stroke-width="2" fill="none">
+<rect x="84" y="135" width="52" height="80" rx="4" fill="#3aff8a" fill-opacity="0.06"/>
+<line x1="108" y1="135" x2="108" y2="117"/><circle cx="108" cy="115" r="3" fill="#3aff8a"/>
+<rect x="92" y="145" width="36" height="20" fill="#3aff8a" fill-opacity="0.15"/>
+<circle cx="100" cy="191" r="5"/><circle cx="118" cy="191" r="5"/>
+</g>
+<g filter="url(#ir_i_radio2-glow)" stroke="#ffd24a" stroke-width="1.6" fill="none" class="ds-wave">
+<path d="M140 155 Q155 175 140 195" opacity="0.8"/>
+<path d="M140 155 Q169 175 140 195" opacity="0.5800000000000001"/>
+<path d="M140 155 Q183 175 140 195" opacity="0.36000000000000004"/>
+</g>
+<text x="360" y="70" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#ir_i_radio2-glow)">+ szum = blisko</text>
+<text x="360" y="92" fill="#ff9a9a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#ir_i_radio2-glow)">- nadaje pozycję</text>
+<text x="360" y="114" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#ir_i_radio2-glow)">SIGINT warding</text>
+<text x="360" y="136" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#ir_i_radio2-glow)">dwukierunkowe</text>
+<rect width="380" height="300" fill="url(#ir_i_radio2-scan)"/>
+</svg><div class="body"><h3>Radio — miecz obosieczny</h3><p>Szum ostrzega, że coś jest blisko (głośniej = bliżej) — ale włączone, nadaje Twoją pozycję wszystkiemu, co nasłuchuje. W pełnej grze: dostrajanie częstotliwości jako folkowe „prawdziwe imię" bestii, czyli słowiańskie warding symulowane jako zimnowojenny SIGINT.</p><div class="rule">DWUKIERUNKOWE: informacja kosztuje ekspozycję</div></div></div>
+<div class="dcard blue"><svg style="width:100%;height:auto;display:block" viewBox="0 0 380 300" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="ik_i_knife-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#04140a"/><stop offset="55%" stop-color="#031006"/><stop offset="100%" stop-color="#020c05"/>
+  </linearGradient>
+  <radialGradient id="ik_i_knife-vig" cx="50%" cy="50%" r="74%">
+    <stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <filter id="ik_i_knife-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="ik_i_knife-glowsoft"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="ik_i_knife-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 L0 0 0 30" fill="none" stroke="#3aff8a" stroke-width="0.5" opacity="0.18"/></pattern>
+  <pattern id="ik_i_knife-scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.16"/></pattern>
+</defs>
+<rect width="380" height="300" fill="url(#ik_i_knife-bg)"/>
+<rect width="380" height="300" fill="url(#ik_i_knife-grid)"/>
+<rect x="8" y="8" width="364" height="284" fill="none" stroke="#3aff8a" stroke-width="1.5" opacity="0.7"/>
+<text x="20" y="32" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="13" font-weight="bold" filter="url(#ik_i_knife-glow)">AKTA :: NÓŻ / ŁOM</text>
+<line x1="20" y1="40" x2="360" y2="40" stroke="#3aff8a" opacity="0.4"/>
+<g filter="url(#ik_i_knife-glow)" stroke="#3aff8a" stroke-width="2" fill="none">
+<path d="M70 205 L150 145 L164 153 L82 217 Z" fill="#3aff8a" fill-opacity="0.07"/>
+<line x1="70 " y1="205" x2="54" y2="221" stroke-width="4"/>
+</g>
+<text x="360" y="70" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#ik_i_knife-glow)">cichy · bez huku</text>
+<text x="360" y="92" fill="#9accff" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#ik_i_knife-glow)">dobija leżących</text>
+<text x="360" y="114" fill="#9accff" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#ik_i_knife-glow)">podważa drzwi</text>
+<text x="360" y="136" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#ik_i_knife-glow)">MeleeData</text>
+<rect width="380" height="300" fill="url(#ik_i_knife-scan)"/>
+</svg><div class="body"><h3>Nóż i łom — cicha praca</h3><p>Cicha broń biała, która nie ściąga uwagi hukiem. Łom dodatkowo podważa drzwi i skrzynie oraz dobija leżącego wroga bez marnowania naboju. Nóż zasila system melee jako wymienne „ostrze" z własnymi statystykami ciosu.</p><div class="rule">MeleeData: jedno narzędzie, kilka zastosowań</div></div></div>
+<div class="dcard blue"><svg style="width:100%;height:auto;display:block" viewBox="0 0 380 300" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="in_i_nvg-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#04140a"/><stop offset="55%" stop-color="#031006"/><stop offset="100%" stop-color="#020c05"/>
+  </linearGradient>
+  <radialGradient id="in_i_nvg-vig" cx="50%" cy="50%" r="74%">
+    <stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <filter id="in_i_nvg-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="in_i_nvg-glowsoft"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="in_i_nvg-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 L0 0 0 30" fill="none" stroke="#3aff8a" stroke-width="0.5" opacity="0.18"/></pattern>
+  <pattern id="in_i_nvg-scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.16"/></pattern>
+</defs>
+<rect width="380" height="300" fill="url(#in_i_nvg-bg)"/>
+<rect width="380" height="300" fill="url(#in_i_nvg-grid)"/>
+<rect x="8" y="8" width="364" height="284" fill="none" stroke="#3aff8a" stroke-width="1.5" opacity="0.7"/>
+<text x="20" y="32" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="13" font-weight="bold" filter="url(#in_i_nvg-glow)">AKTA :: NOKTOWIZJA</text>
+<line x1="20" y1="40" x2="360" y2="40" stroke="#3aff8a" opacity="0.4"/>
+<g filter="url(#in_i_nvg-glow)" stroke="#3aff8a" stroke-width="2" fill="none">
+<rect x="71" y="155" width="90" height="40" rx="6" fill="#3aff8a" fill-opacity="0.06"/>
+<circle cx="95" cy="175" r="15"/><circle cx="137" cy="175" r="15"/>
+<circle cx="95" cy="175" r="6" fill="#3aff8a" fill-opacity="0.3"/><circle cx="137" cy="175" r="6" fill="#3aff8a" fill-opacity="0.3"/>
+<line x1="71" y1="167" x2="57" y2="161"/><line x1="161" y1="167" x2="175" y2="161"/>
+</g>
+<text x="360" y="70" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#in_i_nvg-glow)">pełne widzenie</text>
+<text x="360" y="92" fill="#7dffb0" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#in_i_nvg-glow)">zero wiązki</text>
+<text x="360" y="114" fill="#ffd24a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#in_i_nvg-glow)">ziarno / grain</text>
+<text x="360" y="136" fill="#9accff" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="end" filter="url(#in_i_nvg-glow)">endgame stealth</text>
+<rect width="380" height="300" fill="url(#in_i_nvg-scan)"/>
+</svg><div class="body"><h3>Noktowizja — przewaga endgame</h3><p>Pełne widzenie w ciemności bez zdradzającej wiązki — ale w ziarnistym, niepokojącym filtrze. Najwyższy szczebel skradania, schowany za trudnym lootem. Niektóre stwory widać wyłącznie przez ten filtr; gołym okiem nie istnieją.</p><div class="rule">TIER 5–6: zero wiązki, pełne widzenie, własna groza</div></div></div>
 </div>
-
-<!-- ══ CLOSING ══ -->
+</div>
+<hr class="divider"><div class="section reveal">
+<div class="sectlabel">10 // ŚWIAT</div>
+<h2>Świat oparty na słowiańskiej grozie</h2>
+<p>Najmocniejszy element tej gry to jej tożsamość. Pomysł, który spina wszystko w całość, brzmi tak: <em>folklor nigdy nie był bajką — był ostrzeżeniem.</em> Słowiańskie stwory nigdy nie były mitem; to ludowa <em>pamięć</em> czegoś, co kiedyś już się przedarło, zakodowana jako przestrogi (nie wychodź w samo południe, posyp próg solą, nie wymawiaj imienia) przez ludzi, którzy przeżyli bez słów, by opisać to, co widzieli.</p>
+<p>Katastrofa z lat 80. nie stworzyła potworów — ona tylko <em>otworzyła kanał na nowo</em>. Chłopi mieli rację; projekt był na tyle arogancki, by nazwać stare zasady przesądem.</p>
+<p>To fuzja trzech tonów u korzenia, nie ich sklejka: folklor to opis wsi, sci-fi to opis państwa, a groza Lovecrafta to prawda, której nie obejmuje żaden z tych języków. Twój bestiariusz ma dwie kolumny — raporty wojskowe i wiejskie zapiski — które nigdy się nie zgadzają. Gra nigdy nie rozstrzyga, która jest prawdziwa. <em>Ta niewiedza to właśnie groza.</em></p>
+<div class="pull">Slavic folk-warding, symulowane jako zimnowojenny SIGINT — stare „prawdziwe imiona" i częstotliwości stacji numerycznych okazują się tym samym.</div>
+<p>Strefa nie jest celem podróży. To niedomknięta awaria, którą świat zewnętrzny musi w nieskończoność powstrzymywać — rana, której państwo nie umie zamknąć ani porzucić, bo to, co się przedarło, <em>rozprzestrzenia się</em> nocą. Cywilizacja przetrwała, ledwie, właśnie dlatego, że trzyma tę linię. A Ty jesteś tym, kto raz po raz wraca za kordon — bo masz powód, którego gra nigdy nie wyłoży wprost.</p>
+</div>
+<hr class="divider"><div class="section reveal">
+<div class="sectlabel">11 // W SKRÓCIE</div>
+<h2>Karta projektu</h2>
+<div class="specbox">
+<div class="spec-title">SPECYFIKACJA :: SEKTOR-7</div>
+<div class="specrow"><span class="k">GATUNEK</span><span class="v">Taktyczny extraction shooter / survival horror, dla jednego gracza</span></div>
+<div class="specrow"><span class="k">WIDOK / STYL</span><span class="v">Z góry pod kątem — estetyka PS1/PS2; dźwięk ważniejszy niż grafika</span></div>
+<div class="specrow"><span class="k">ŚWIAT</span><span class="v">Wschodni Blok, „lata 80., które poszły nie tak" — słowiański folklor + sci-fi + groza Lovecrafta</span></div>
+<div class="specrow"><span class="k">SÓL ROZGRYWKI</span><span class="v">Pętla wejdź–szukaj–przetrwaj–wyjdź; jeden ciągły obszar; godzina „W" i cykl dobowy</span></div>
+<div class="specrow"><span class="k">WALKA</span><span class="v">Twin-stick; taktylne przeładowanie; dwustopniowe melee; kontekstowy wall-slam; finishery</span></div>
+<div class="specrow"><span class="k">SKRADANIE</span><span class="v">3 kanały wykrywania (wzrok/dźwięk/światło); 7 poziomów światła; strefy ukrycia</span></div>
+<div class="specrow"><span class="k">SILNIK</span><span class="v">Godot 4 // twórca solowy // wersja prototypowa</span></div>
+<div class="specrow"><span class="k">PLAN</span><span class="v">Prototyp → darmowe demo → wczesny dostęp → premiera 1.0</span></div>
+<div class="specrow"><span class="k">W KLIMACIE</span><span class="v">STALKER · Zero Sievert · Tarkov · Darkwood · Signalis · Silent Hill</span></div>
+</div>
+</div>
 <div class="closing reveal">
-  <div style="font-family:var(--mono);font-size:10px;color:var(--green-dim);letter-spacing:2px;margin-bottom:20px">
-    WERSJA ROBOCZA // PROJEKT W PRODUKCJI
-  </div>
-  <div class="big-pull">„Twoją bazą jest opuszczona stacja kolejowa. Nikt Cię tu nie przysłał. Wracasz tu między wyprawami — i z każdą, wracasz do czegoś, co coraz bardziej przypomina dom."</div>
-  <p style="font-size:13px;color:var(--text-dim)">Gra jest w aktywnej produkcji. Najbliższy cel to darmowe demo — pionowy plaster rozgrywki, który pozwoli poczuć klimat i mechaniki zanim cokolwiek kupisz. Jesteś wśród pierwszych, którzy widzą ten projekt.</p>
-  <p style="font-family:var(--mono);font-size:10px;color:var(--green);margin-top:20px">Dzięki za czas.<span class="cursor"></span></p>
+<div style="font-family:var(--mono);font-size:10px;color:var(--green-dim);letter-spacing:2px;margin-bottom:6px">WERSJA ROBOCZA // PROJEKT W PRODUKCJI</div>
+<div class="big-pull">„Świat na zewnątrz dawno przestał próbować — ale Ty masz jeszcze powód, żeby wrócić."</div>
+<p style="font-size:13px;color:var(--text-dim)">Gra jest w aktywnej produkcji jako projekt jednoosobowy. Najbliższy cel to darmowe demo — polerowany, kilkunastominutowy plaster rozgrywki, który pozwoli poczuć klimat i mechaniki, zanim cokolwiek kupisz. Jesteś wśród pierwszych, którzy to widzą.</p>
+<p style="font-family:var(--mono);font-size:10px;color:var(--green);margin-top:18px">KONIEC TRANSMISJI<span class="cursor"></span></p>
 </div>
-
 <script>
-// ── SCROLL REVEAL ──
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      e.target.classList.add('visible');
-      // Trigger diagram animations
-      const diag = e.target.querySelector('.diagram, .term-body.diagram');
-      if (diag) setTimeout(() => diag.classList.add('animating'), 400);
-      if (e.target.classList.contains('diagram')) {
-        setTimeout(() => e.target.classList.add('animating'), 400);
-      }
-      observer.unobserve(e.target);
-    }
-  });
-}, { threshold: 0.12 });
-
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-// Also observe term-body diagrams directly
-document.querySelectorAll('.term-body.diagram').forEach(el => {
-  const obs2 = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        setTimeout(() => e.target.classList.add('animating'), 300);
-        obs2.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.2 });
-  obs2.observe(el);
-});
-
-// ── ADD ANIMATION CLASSES TO SVG ELEMENTS ──
-// Map: cordon path, checkpoints, base
-document.querySelectorAll('#diag-map path[d*="M 155"]').forEach(el => el.classList.add('cordon-path'));
-document.querySelectorAll('#diag-map polygon').forEach(el => el.classList.add('checkpoint'));
-document.querySelectorAll('#diag-map circle[r="4"]').forEach(el => el.classList.add('base-glow'));
-
-// Loop: arrow paths
-document.querySelectorAll('#diag-loop path[stroke="#5dff9a"], #diag-loop path[stroke="#ffd83a"], #diag-loop path[stroke="#ff5d5d"], #diag-loop path[stroke="#5db0ff"]').forEach(el => el.classList.add('loop-arrow'));
-
-// Curfew: the gauge rect
-document.querySelectorAll('#diag-curfew rect[fill="url"]').forEach(el => el.classList.add('gauge-fill'));
-// target fill with gradient
-document.querySelectorAll('#diag-curfew rect').forEach(el => {
-  if (el.getAttribute('fill') && el.getAttribute('fill').includes('gauge')) el.classList.add('gauge-fill');
-});
-
-// Light: eye dots and beams
-document.querySelectorAll('#diag-light circle').forEach(el => {
-  if (el.getAttribute('fill') === '#ff5d5d') el.classList.add('eye-dot');
-});
-document.querySelectorAll('#diag-light path').forEach(el => {
-  const fill = el.getAttribute('fill') || '';
-  if (fill.includes('beam') || fill.includes('ffe87d')) el.classList.add('light-beam');
-});
-</script>
-</body>
-</html>
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');const d=e.target.querySelector('.diagram');if(d)setTimeout(()=>d.classList.add('animating'),350);if(e.target.classList.contains('diagram'))setTimeout(()=>e.target.classList.add('animating'),350);io.unobserve(e.target);}});},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const io2=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('animating'),250);io2.unobserve(e.target);}});},{threshold:0.15});
+document.querySelectorAll('.diagram').forEach(el=>io2.observe(el));
+</script></body></html>
