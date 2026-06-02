@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Coś po drugiej stronie sygnału</title>
+<style>
+/* ── RESET & BASE ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#3aff8a;--green-dim:#1f6b3f;--green-bright:#7dffb0;
+  --yellow:#ffd83a;--yellow-bright:#ffe87d;
+  --red:#ff5d5d;--red-bright:#ff9a9a;
+  --blue:#5db0ff;--blue-bright:#9accff;
+  --bg:#040d06;--bg2:#060f08;--bg3:#081109;
+  --text:#d4dcc8;--text-dim:#8a9a78;
+  --mono:'DejaVu Sans Mono',Courier,monospace;
+  --serif:Georgia,serif;
+}
+html{background:var(--bg);color:var(--text);font-family:var(--serif);
+  font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+body{max-width:440px;margin:0 auto;min-height:100vh;
+  background:linear-gradient(180deg,#061008 0%,var(--bg) 8%)}
+
+/* ── SCANLINE OVERLAY ── */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,
+    rgba(0,0,0,0.13) 3px,rgba(0,0,0,0.13) 4px);
+}
+/* ── CRT FLICKER ── */
+@keyframes flicker{0%,100%{opacity:1}92%{opacity:0.97}95%{opacity:0.92}97%{opacity:0.98}}
+body{animation:flicker 8s infinite}
+
+/* ── SCROLL REVEAL ── */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+
+/* ── SECTIONS ── */
+.section{padding:48px 22px 0;position:relative}
+.section:last-child{padding-bottom:64px}
+
+/* ── TERMINAL FRAME ── */
+.term-frame{
+  border:1px solid var(--green-dim);padding:0;
+  position:relative;overflow:hidden;background:var(--bg2);
+  margin:20px 0;
+}
+.term-frame::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,
+    rgba(58,255,138,0.025) 3px,rgba(58,255,138,0.026) 4px);
+  pointer-events:none;z-index:1;
+}
+.term-header{
+  font-family:var(--mono);font-size:10px;font-weight:bold;
+  color:var(--green-bright);background:#031208;
+  padding:7px 12px 6px;border-bottom:1px solid var(--green-dim);
+  letter-spacing:1.5px;display:flex;justify-content:space-between;align-items:center;
+}
+.term-header .badge{
+  font-size:9px;color:var(--green-dim);letter-spacing:1px;
+}
+.term-body{padding:12px;position:relative;z-index:2}
+
+/* ── TYPOGRAPHY ── */
+.kicker{
+  font-family:var(--mono);font-size:9px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--green);opacity:.8;margin-bottom:14px;
+}
+h1{
+  font-size:clamp(26px,7vw,34px);line-height:1.08;
+  color:#eaf2e0;font-weight:normal;margin-bottom:8px;
+}
+.subtitle{
+  font-family:var(--mono);font-size:11px;color:var(--green);
+  letter-spacing:.5px;margin-bottom:14px;display:block;
+}
+.byline{
+  font-family:var(--mono);font-size:8px;color:var(--green-dim);
+  border-top:1px solid var(--green-dim);border-bottom:1px solid var(--green-dim);
+  padding:5px 0;margin-bottom:18px;letter-spacing:1px;
+}
+.lead{
+  font-size:15px;color:#cdd6c0;line-height:1.6;margin-bottom:16px;
+}
+.drop{
+  float:left;font-size:52px;line-height:.78;color:var(--green);
+  padding:2px 6px 0 0;font-family:var(--mono);
+}
+p{margin-bottom:12px;font-size:14px;line-height:1.6}
+h2{
+  font-family:var(--mono);font-size:14px;color:var(--green);
+  font-weight:bold;margin:32px 0 12px;letter-spacing:.5px;
+  border-bottom:1px solid var(--green-dim);padding-bottom:6px;
+}
+h2::before{content:"> ";color:var(--green-bright)}
+h3{
+  font-family:var(--mono);font-size:12px;color:var(--green-bright);
+  font-weight:bold;margin:18px 0 6px;
+}
+em{color:var(--yellow-bright);font-style:italic}
+.tag{color:var(--green);font-family:var(--mono);font-size:12px}
+.pull{
+  border-left:3px solid var(--green);padding-left:14px;margin:20px 0;
+  color:var(--yellow-bright);font-size:14px;font-style:italic;line-height:1.45;
+}
+.dim{color:var(--text-dim);font-size:12px;font-style:italic;margin-bottom:10px}
+
+/* ── SVG DIAGRAMS ── */
+.diagram{margin:18px 0;border:1px solid var(--green-dim)}
+.diagram svg{width:100%;height:auto;display:block}
+.diagram-cap{
+  font-family:var(--mono);font-size:9px;color:var(--text-dim);
+  padding:6px 10px;border-top:1px solid var(--green-dim);
+  background:var(--bg3);line-height:1.5;
+}
+
+/* ── AKTA CARDS ── */
+.akta{border:1px solid;margin-bottom:14px;background:var(--bg3)}
+.akta.green{border-color:var(--green-dim)}
+.akta.red{border-color:#6a2020}
+.akta.yellow{border-color:#6a5a10}
+.akta.blue{border-color:#204060}
+.akta-hdr{
+  font-family:var(--mono);font-size:11px;font-weight:bold;
+  padding:7px 12px;border-bottom:1px solid;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.akta.green .akta-hdr{color:var(--green-bright);border-color:var(--green-dim)}
+.akta.red   .akta-hdr{color:var(--red-bright);border-color:#6a2020}
+.akta.yellow .akta-hdr{color:var(--yellow-bright);border-color:#6a5a10}
+.akta.blue  .akta-hdr{color:var(--blue-bright);border-color:#204060}
+.akta-traits{
+  font-family:var(--mono);font-size:10px;line-height:1.8;
+  padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.04);
+}
+.t-g{color:var(--green)}
+.t-r{color:var(--red)}
+.t-y{color:var(--yellow)}
+.t-b{color:var(--blue)}
+.akta p{padding:8px 12px 10px;font-size:12.5px;margin:0;line-height:1.55}
+
+/* ── ITEM CARDS ── */
+.icard{
+  display:flex;gap:12px;align-items:flex-start;
+  border:1px solid var(--green-dim);padding:10px;
+  background:var(--bg3);margin-bottom:12px;
+}
+.icard-img{
+  width:80px;flex-shrink:0;border:1px solid var(--green-dim);
+  background:#020c05;
+}
+.icard-img svg{width:80px;height:auto;display:block}
+.icard-txt h3{margin:0 0 4px;font-size:11px}
+.icard-txt p{font-size:12px;margin:0;line-height:1.5}
+
+/* ── SPEC BOX ── */
+.specbox{border:1px solid var(--green-dim);background:var(--bg3);margin-top:20px}
+.spec-title{
+  font-family:var(--mono);font-size:10px;letter-spacing:2px;
+  color:var(--green);padding:8px 12px;border-bottom:1px solid var(--green-dim);
+  background:#031208;
+}
+.specrow{display:flex;padding:6px 12px;border-bottom:1px dotted #14331f;gap:10px}
+.specrow:last-child{border-bottom:none}
+.specrow .k{
+  font-family:var(--mono);font-size:9px;color:var(--green);
+  width:90px;flex-shrink:0;line-height:1.5;padding-top:1px;
+}
+.specrow .v{font-size:12px;color:var(--text);line-height:1.5}
+
+/* ── CLOSING SCREEN ── */
+.closing{
+  padding:40px 22px 80px;text-align:center;
+  border-top:1px solid var(--green-dim);margin-top:40px;
+}
+.big-pull{
+  font-size:18px;color:var(--yellow-bright);font-style:italic;
+  line-height:1.4;margin:24px 0;
+}
+
+/* ── MECHANIC ITEMS ── */
+.mech{
+  border-left:2px solid var(--green-dim);padding:4px 0 4px 14px;
+  margin-bottom:18px;
+}
+.mech h3{margin:0 0 4px}
+.mech p{margin:0;font-size:13px}
+
+/* ── ANIMATED MAP: pulsing cordon ── */
+@keyframes pulse-cordon{
+  0%,100%{stroke-opacity:.75;stroke-width:2.5}
+  50%{stroke-opacity:1;stroke-width:3.5}
+}
+@keyframes blink-checkpoint{
+  0%,100%{opacity:.8}50%{opacity:.2}
+}
+@keyframes glow-base{
+  0%,100%{filter:drop-shadow(0 0 2px #5dff9a)}
+  50%{filter:drop-shadow(0 0 8px #5dff9a)}
+}
+/* Will be applied via class added by JS after reveal */
+.diagram.animating .cordon-path{animation:pulse-cordon 3s ease-in-out infinite}
+.diagram.animating .checkpoint{animation:blink-checkpoint 1.8s ease-in-out infinite}
+.diagram.animating .base-glow{animation:glow-base 2.5s ease-in-out infinite}
+
+/* ── ANIMATED LOOP: arrows march ── */
+@keyframes march{
+  0%{stroke-dashoffset:20}100%{stroke-dashoffset:0}
+}
+.diagram.animating .loop-arrow{
+  stroke-dasharray:6 4;animation:march .8s linear infinite
+}
+
+/* ── ANIMATED CURFEW: bar fills ── */
+@keyframes gauge-scan{
+  0%{clip-path:inset(0 100% 0 0)}
+  100%{clip-path:inset(0 0% 0 0)}
+}
+.diagram.animating .gauge-fill{
+  animation:gauge-scan 2s cubic-bezier(.4,0,.2,1) forwards
+}
+
+/* ── ANIMATED LIGHT: eyes blink, beam sweeps ── */
+@keyframes eye-blink{
+  0%,90%,100%{opacity:.9}95%{opacity:.1}
+}
+@keyframes beam-pulse{
+  0%,100%{opacity:.55}50%{opacity:.85}
+}
+.diagram.animating .eye-dot{animation:eye-blink 3s ease-in-out infinite}
+.diagram.animating .light-beam{animation:beam-pulse 2s ease-in-out infinite}
+
+/* ── TYPING CURSOR ── */
+@keyframes cursor-blink{0%,100%{opacity:1}50%{opacity:0}}
+.cursor{display:inline-block;width:2px;height:1em;background:var(--green);
+  vertical-align:text-bottom;animation:cursor-blink .8s step-end infinite}
+
+/* ── HOVER EFFECTS ── */
+.akta{transition:border-color .2s,background .2s}
+.akta:hover{background:#0a1a0c}
+.akta.red:hover{background:#120808}
+.akta.yellow:hover{background:#120f04}
+.akta.blue:hover{background:#040c18}
+
+/* ── SECTION DIVIDER ── */
+.divider{
+  margin:32px 0 0;
+  border:none;border-top:1px solid var(--green-dim);opacity:.4;
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══ -->
+<div class="section reveal">
+  <div class="kicker">Zapowiedź // Projekt w produkcji // Twórca solowy</div>
+  <h1>Coś po drugiej stronie sygnału</h1>
+  <span class="subtitle">słowiański horror + taktyczny shooter survivalowy</span>
+  <div class="byline">PIERWSZE WRAŻENIA // WERSJA PROTOTYPOWA // PC (GODOT 4)</div>
+  <p class="lead"><span class="drop">W</span>schodni blok, rok 1986. Gdzieś na południu wojsko otoczyło kordonem obszar wielkości powiatu — i nie zamierza ani wejść głębiej, ani się wycofać. Mieszkańcy zostali ewakuowani. Albo zniknęli. Nocami słychać rzeczy, których żaden wojskowy raport nie opisuje w kategorii zagrożeń — bo nie ma dla nich słów w żadnym regulaminie. Starsze nazwy są — tylko że nikt przez ostatnie sto lat nie brał ich poważnie. Okazuje się, że może należało.</p>
+  <p>Ty wchodzisz tam po raz kolejny. Świat na zewnątrz dawno przestał próbować — ale Ty masz jeszcze powód, żeby wrócić.</p>
+</div>
+
+<!-- ══ MAPA ══ -->
+<div class="section reveal">
+  <div class="term-frame">
+    <div class="term-header">
+      <span>MAPA OPERACYJNA :: SEKTOR-7</span>
+      <span class="badge">[ DOSTĘP: WARUNKOWY ]</span>
+    </div>
+    <div class="term-body diagram" id="diag-map">
+      <svg viewBox="0 0 820 520" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="map-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#03120a"/>
+      <stop offset="100%" stop-color="#010906"/>
+    </linearGradient>
+    <radialGradient id="map-vig" cx="50%" cy="50%" r="72%">
+      <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+    </radialGradient>
+    <!-- terrain fills -->
+    <radialGradient id="map-dangerCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff2a2a" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ff2a2a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="map-dangerMid" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff8a1a" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#ff8a1a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="map-dangerLow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd83a" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#ffd83a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="map-glow">
+      <feGaussianBlur stdDeviation="1.3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="map-glowsoft">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="map-glowred">
+      <feGaussianBlur stdDeviation="2.8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="map-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1a4a28" stroke-width="0.5" opacity="0.55"/>
+    </pattern>
+    <pattern id="map-scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#000" opacity="0.15"/>
+    </pattern>
+  </defs>
+
+  <!-- background -->
+  <rect width="820" height="520" fill="url(#map-bg)"/>
+
+  <!-- grid -->
+  <rect x="14" y="60" width="792" height="448" fill="url(#map-grid)"/>
+
+  <!-- ── TERRAIN SHAPES (irregular, hand-drawn-ish) ── -->
+  <!-- general "ground" polygon — the cordon-enclosed area, slightly off-center -->
+  <path d="M 160 140 Q 230 110 340 120 Q 480 115 590 145 Q 680 170 710 260
+           Q 720 340 680 410 Q 630 465 520 475 Q 400 485 300 465
+           Q 200 445 160 380 Q 125 310 130 230 Q 135 170 160 140 Z"
+        fill="#0d2016" stroke="#2a5a38" stroke-width="1.5" opacity="0.9"/>
+
+  <!-- river / water feature winding through -->
+  <path d="M 230 180 Q 270 200 260 240 Q 250 275 280 300 Q 310 325 295 360"
+        fill="none" stroke="#1a4a6a" stroke-width="5" opacity="0.6"/>
+  <path d="M 230 180 Q 270 200 260 240 Q 250 275 280 300 Q 310 325 295 360"
+        fill="none" stroke="#2a6a8a" stroke-width="2" opacity="0.5"/>
+
+  <!-- road/track markings -->
+  <path d="M 175 200 Q 280 220 380 240 Q 480 255 560 300 Q 600 325 640 370"
+        fill="none" stroke="#2a4a2a" stroke-width="2" stroke-dasharray="8 6" opacity="0.5"/>
+  <path d="M 320 130 Q 350 200 370 290 Q 385 360 400 430"
+        fill="none" stroke="#2a4a2a" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.4"/>
+
+  <!-- ── ZONE AREAS ── -->
+
+  <!-- ZONE 3 — city, highest danger, center-right -->
+  <ellipse cx="530" cy="295" rx="88" ry="72" fill="url(#map-dangerCore)" filter="url(#map-glowred)"/>
+  <path d="M 458 255 Q 490 232 540 238 Q 590 240 615 270 Q 628 295 618 330
+           Q 600 362 560 368 Q 515 372 488 348 Q 462 320 458 295 Q 456 275 458 255 Z"
+        fill="none" stroke="#ff5d5d" stroke-width="2" stroke-dasharray="6 4" opacity="0.9" filter="url(#map-glow)"/>
+
+  <!-- ZONE 2 — village, mid danger -->
+  <ellipse cx="355" cy="310" rx="78" ry="62" fill="url(#map-dangerMid)"/>
+  <path d="M 292 278 Q 318 255 360 258 Q 400 260 422 288 Q 436 310 428 340
+           Q 415 370 382 378 Q 342 382 315 360 Q 290 336 288 310 Q 286 292 292 278 Z"
+        fill="none" stroke="#ff8a1a" stroke-width="2" stroke-dasharray="6 4" opacity="0.85" filter="url(#map-glow)"/>
+
+  <!-- ZONE 1 — forest, low danger -->
+  <ellipse cx="230" cy="270" rx="68" ry="58" fill="url(#map-dangerLow)"/>
+  <path d="M 175 242 Q 198 218 238 220 Q 275 222 292 248 Q 304 268 298 298
+           Q 288 326 260 332 Q 228 336 205 316 Q 182 295 178 270 Q 175 254 175 242 Z"
+        fill="none" stroke="#ffd83a" stroke-width="2" stroke-dasharray="5 5" opacity="0.8" filter="url(#map-glow)"/>
+
+  <!-- ── CORDON LINE ── -->
+  <path d="M 155 132 Q 228 104 342 114 Q 484 108 596 138 Q 692 165 718 262
+           Q 728 348 686 420 Q 634 478 518 488 Q 395 500 290 478
+           Q 188 455 150 386 Q 112 312 118 226 Q 122 162 155 132 Z"
+        fill="none" stroke="#3aff8a" stroke-width="2.5"
+        stroke-dasharray="14 6 4 6" opacity="0.75" filter="url(#map-glow)"/>
+
+  <!-- cordon marker triangles (checkpoint symbols) -->
+  <g fill="#3aff8a" opacity="0.8" filter="url(#map-glow)">
+    <polygon points="340,112 347,98 354,112"/>
+    <polygon points="596,136 603,122 610,136"/>
+    <polygon points="152,290 138,297 152,304"/>
+    <polygon points="516,488 523,502 530,488"/>
+    <polygon points="148,178 134,185 148,192"/>
+  </g>
+
+  <!-- ── POI SYMBOLS ── -->
+  <!-- ruined town in zone 2 -->
+  <g filter="url(#map-glow)" opacity="0.75">
+    <rect x="342" y="295" width="7" height="10" fill="none" stroke="#ff8a1a" stroke-width="1.5"/>
+    <rect x="352" y="292" width="6" height="13" fill="none" stroke="#ff8a1a" stroke-width="1.5"/>
+    <rect x="361" y="298" width="7" height="7" fill="none" stroke="#ff8a1a" stroke-width="1.5"/>
+  </g>
+  <!-- industrial site in zone 3 -->
+  <g filter="url(#map-glow)" opacity="0.7">
+    <rect x="510" y="278" width="10" height="18" fill="none" stroke="#ff5d5d" stroke-width="1.5"/>
+    <rect x="524" y="284" width="8" height="12" fill="none" stroke="#ff5d5d" stroke-width="1.5"/>
+    <line x1="514" y1="278" x2="514" y2="268" stroke="#ff5d5d" stroke-width="2"/>
+    <line x1="528" y1="284" x2="528" y2="274" stroke="#ff5d5d" stroke-width="2"/>
+  </g>
+  <!-- forest trees zone 1 -->
+  <g filter="url(#map-glow)" opacity="0.6" stroke="#ffd83a" stroke-width="1.2" fill="none">
+    <path d="M 215 255 L 215 268 M 210 260 L 220 260"/>
+    <path d="M 228 248 L 228 261 M 223 253 L 233 253"/>
+    <path d="M 242 258 L 242 271 M 237 263 L 247 263"/>
+  </g>
+  <!-- anomaly/strange marker in zone 3 center -->
+  <g filter="url(#map-glowred)" opacity="0.85">
+    <circle cx="532" cy="296" r="6" fill="none" stroke="#ff2a2a" stroke-width="2"/>
+    <line x1="526" y1="296" x2="538" y2="296" stroke="#ff2a2a" stroke-width="1.5"/>
+    <line x1="532" y1="290" x2="532" y2="302" stroke="#ff2a2a" stroke-width="1.5"/>
+  </g>
+
+  <!-- ── PLAYER BASE (south-west, outside main zones) ── -->
+  <g filter="url(#map-glow)">
+    <!-- rail track lines -->
+    <line x1="88" y1="420" x2="230" y2="380" stroke="#4a6a4a" stroke-width="2" stroke-dasharray="8 4" opacity="0.7"/>
+    <line x1="92" y1="426" x2="234" y2="386" stroke="#4a6a4a" stroke-width="2" stroke-dasharray="8 4" opacity="0.5"/>
+    <!-- cross-ties -->
+    <g stroke="#3a5a3a" stroke-width="1.5" opacity="0.55">
+      <line x1="108" y1="424" x2="112" y2="414"/>
+      <line x1="128" y1="418" x2="132" y2="408"/>
+      <line x1="148" y1="413" x2="152" y2="403"/>
+      <line x1="168" y1="407" x2="172" y2="397"/>
+      <line x1="188" y1="402" x2="192" y2="392"/>
+      <line x1="208" y1="396" x2="212" y2="386"/>
+    </g>
+    <!-- station box -->
+    <rect x="55" y="408" width="58" height="36" rx="3"
+          fill="#0a1f10" stroke="#5dff9a" stroke-width="2.5"/>
+    <rect x="58" y="411" width="52" height="4" fill="#5dff9a" opacity="0.3"/>
+    <!-- station windows -->
+    <rect x="62" y="420" width="8" height="8" fill="none" stroke="#5dff9a" stroke-width="1.2"/>
+    <rect x="74" y="420" width="8" height="8" fill="none" stroke="#5dff9a" stroke-width="1.2"/>
+    <rect x="86" y="420" width="8" height="8" fill="none" stroke="#5dff9a" stroke-width="1.2"/>
+    <rect x="98" y="420" width="9" height="8" fill="none" stroke="#5dff9a" stroke-width="1.2"/>
+    <!-- blinking dot -->
+    <circle cx="84" cy="446" r="4" fill="#5dff9a" opacity="0.9" filter="url(#map-glowsoft)"/>
+  </g>
+
+  <!-- ── OUTSIDE — safe world snippets ── -->
+  <!-- distant town dots, far from cordon -->
+  <g opacity="0.3" filter="url(#map-glow)">
+    <circle cx="62" cy="180" r="3" fill="#5dff9a"/>
+    <circle cx="72" cy="190" r="2" fill="#5dff9a"/>
+    <circle cx="58" cy="192" r="2" fill="#5dff9a"/>
+    <text x="50" y="210" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="9">LWÓWEK</text>
+
+    <circle cx="748" cy="200" r="3" fill="#5dff9a"/>
+    <circle cx="756" cy="208" r="2" fill="#5dff9a"/>
+    <text x="742" y="224" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="9">RADKÓW</text>
+
+    <circle cx="730" cy="440" r="3" fill="#5dff9a"/>
+    <circle cx="740" cy="448" r="2" fill="#5dff9a"/>
+    <text x="720" y="464" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="9">NOWA WIŚ</text>
+  </g>
+
+  <!-- compass rose -->
+  <g transform="translate(754,96)" filter="url(#map-glow)" opacity="0.8">
+    <line x1="0" y1="-18" x2="0" y2="18" stroke="#3aff8a" stroke-width="1.5"/>
+    <line x1="-18" y1="0" x2="18" y2="0" stroke="#3aff8a" stroke-width="1.5"/>
+    <polygon points="0,-18 -5,-8 5,-8" fill="#3aff8a"/>
+    <text x="0" y="-22" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="10" text-anchor="middle">N</text>
+  </g>
+
+  <!-- ── HEADER + FRAME ── -->
+  <rect x="14" y="14" width="792" height="492" fill="none" stroke="#3aff8a" stroke-width="2" opacity="0.8"/>
+  <rect x="20" y="20" width="780" height="480" fill="none" stroke="#3aff8a" stroke-width="1" opacity="0.25"/>
+
+  <rect x="14" y="14" width="792" height="44" fill="#031208" opacity="0.9"/>
+  <text x="34" y="44" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="17" font-weight="bold" filter="url(#map-glow)">MAPA OPERACYJNA :: SEKTOR-7 // STREFA IZOLACJI</text>
+  <text x="786" y="44" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="end" opacity="0.8">[ DOSTĘP: WARUNKOWY ]</text>
+  <line x1="14" y1="58" x2="806" y2="58" stroke="#3aff8a" stroke-width="1.5" opacity="0.6"/>
+
+  <!-- ── ZONE LABELS ── -->
+  <g font-family="DejaVu Sans Mono, monospace" filter="url(#map-glow)" font-weight="bold">
+    <text x="204" y="268" fill="#ffd83a" font-size="13" text-anchor="middle">STREFA I</text>
+    <text x="204" y="284" fill="#ffd83a" font-size="10" text-anchor="middle">las</text>
+    <text x="358" y="308" fill="#ff8a1a" font-size="13" text-anchor="middle">STREFA II</text>
+    <text x="358" y="324" fill="#ff8a1a" font-size="10" text-anchor="middle">wieś</text>
+    <text x="534" y="293" fill="#ff5d5d" font-size="13" text-anchor="middle">STREFA III</text>
+    <text x="534" y="309" fill="#ff5d5d" font-size="10" text-anchor="middle">miasto</text>
+  </g>
+
+  <!-- base label -->
+  <text x="84" y="456" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="middle" filter="url(#map-glow)" font-weight="bold">BAZA</text>
+
+  <!-- cordon label -->
+  <text x="686" y="145" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="11" text-anchor="middle" filter="url(#map-glow)" opacity="0.85">-- KORDON --</text>
+
+  <!-- ── LEGEND ── -->
+  <rect x="626" y="380" width="174" height="104" rx="2" fill="#020d05" stroke="#1f4a30" stroke-width="1.2" opacity="0.95"/>
+  <text x="636" y="398" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="bold">LEGENDA</text>
+  <line x1="636" y1="402" x2="792" y2="402" stroke="#1f4a30" stroke-width="1"/>
+  <g font-family="DejaVu Sans Mono, monospace" font-size="10">
+    <line x1="638" y1="415" x2="658" y2="415" stroke="#ffd83a" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="664" y="419" fill="#ffd83a">niskie ryzyko</text>
+    <line x1="638" y1="432" x2="658" y2="432" stroke="#ff8a1a" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="664" y="436" fill="#ff8a1a">średnie ryzyko</text>
+    <line x1="638" y1="449" x2="658" y2="449" stroke="#ff5d5d" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="664" y="453" fill="#ff5d5d">wysokie ryzyko</text>
+    <line x1="638" y1="466" x2="658" y2="466" stroke="#3aff8a" stroke-width="2" stroke-dasharray="10 4 3 4"/>
+    <text x="664" y="470" fill="#3aff8a">linia kordonu</text>
+  </g>
+
+  <!-- scale bar -->
+  <g filter="url(#map-glow)" opacity="0.7">
+    <line x1="36" y1="480" x2="136" y2="480" stroke="#3aff8a" stroke-width="1.5"/>
+    <line x1="36" y1="475" x2="36" y2="485" stroke="#3aff8a" stroke-width="1.5"/>
+    <line x1="136" y1="475" x2="136" y2="485" stroke="#3aff8a" stroke-width="1.5"/>
+    <text x="86" y="494" fill="#3aff8a" font-family="DejaVu Sans Mono, monospace" font-size="9" text-anchor="middle">~ 40 km</text>
+  </g>
+
+  <!-- scanlines + vignette -->
+  <rect x="14" y="58" width="792" height="448" fill="url(#map-scan)"/>
+  <rect width="820" height="520" fill="url(#map-vig)"/>
+</svg>
+    </div>
+    <div class="diagram-cap">Strefa izolacji — kordon wojskowy, trzy rejony o różnym poziomie zagrożenia, baza gracza na obrzeżach przy starym węźle kolejowym.</div>
+  </div>
+</div>
+
+<!-- ══ PĘTLA ══ -->
+<div class="section reveal">
+  <h2>Baza i pętla wyprawy</h2>
+  <p>Gatunek rozpoznasz od razu: to <span class="tag">extraction shooter</span> — wchodzisz na mapę, zbierasz to, co cenne, i próbujesz wyjść z życiem zanim stracisz cały dobytek. Haczyk: prawie wszystkie takie gry to nastawiony na rywalizację multiplayer. Tutaj jesteś sam.</p>
+  <p>Twoją bazą jest opuszczona stacja kolejowa. Nikt Cię tu nie przysłał — jesteś nikim, niczyj, i właśnie dlatego każda ze stron patrzy na Ciebie wilkiem. Z czasem dołączają inni tacy jak Ty.</p>
+
+  <div class="term-frame">
+    <div class="term-header">
+      <span>PROCEDURA WYPRAWY</span>
+      <span class="badge">[ PĘTLA: AKTYWNA ]</span>
+    </div>
+    <div class="term-body diagram" id="diag-loop">
+      <svg viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="loop-crt2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#04140a"/><stop offset="100%" stop-color="#020c05"/>
+    </linearGradient>
+    <radialGradient id="loop-vig2" cx="50%" cy="50%" r="75%">
+      <stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.55"/>
+    </radialGradient>
+    <filter id="loop-gl2"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <pattern id="loop-sc2" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.18"/></pattern>
+    <marker id="loop-a2" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#5dff9a"/></marker>
+  </defs>
+  <rect width="820" height="430" fill="url(#loop-crt2)"/>
+  <rect x="16" y="16" width="788" height="398" fill="none" stroke="#3aff8a" stroke-width="2" opacity="0.85"/>
+  <rect x="22" y="22" width="776" height="386" fill="none" stroke="#3aff8a" stroke-width="1" opacity="0.4"/>
+
+  <text x="36" y="48" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="18" font-weight="bold" filter="url(#loop-gl2)">PROCEDURA WYPRAWY</text>
+  <text x="784" y="48" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="14" text-anchor="end" opacity="0.8">[ PĘTLA: AKTYWNA ]</text>
+  <line x1="36" y1="58" x2="784" y2="58" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+
+  <g font-family="DejaVu Sans Mono, monospace" filter="url(#loop-gl2)">
+    <!-- 01 wejdz -->
+    <rect x="60" y="200" width="120" height="64" fill="#3aff8a" fill-opacity="0.08" stroke="#5dff9a" stroke-width="2"/>
+    <text x="120" y="228" fill="#7dffb0" font-size="16" text-anchor="middle" font-weight="bold">01 WEJDŹ</text>
+    <text x="120" y="248" fill="#5dff9a" font-size="11" text-anchor="middle">do strefy</text>
+
+    <!-- 02 szukaj -->
+    <rect x="250" y="95" width="120" height="64" fill="#ffd83a" fill-opacity="0.06" stroke="#ffd83a" stroke-width="2"/>
+    <text x="310" y="123" fill="#ffe87d" font-size="16" text-anchor="middle" font-weight="bold">02 SZUKAJ</text>
+    <text x="310" y="143" fill="#ffd83a" font-size="11" text-anchor="middle">łupów</text>
+
+    <!-- 03 przetrwaj -->
+    <rect x="450" y="95" width="120" height="64" fill="#ff5d5d" fill-opacity="0.07" stroke="#ff5d5d" stroke-width="2"/>
+    <text x="510" y="118" fill="#ff9a9a" font-size="16" text-anchor="middle" font-weight="bold">03 PRZETRWAJ</text>
+    <text x="510" y="138" fill="#ff5d5d" font-size="11" text-anchor="middle">do zmierzchu</text>
+
+    <!-- 04 wyjdz -->
+    <rect x="640" y="200" width="120" height="64" fill="#5db0ff" fill-opacity="0.08" stroke="#5db0ff" stroke-width="2"/>
+    <text x="700" y="228" fill="#9accff" font-size="16" text-anchor="middle" font-weight="bold">04 WYJDŹ</text>
+    <text x="700" y="248" fill="#5db0ff" font-size="11" text-anchor="middle">przed nocą</text>
+
+    <!-- baza -->
+    <rect x="350" y="320" width="120" height="58" fill="#3aff8a" fill-opacity="0.08" stroke="#5dff9a" stroke-width="2"/>
+    <text x="410" y="345" fill="#7dffb0" font-size="15" text-anchor="middle" font-weight="bold">BAZA</text>
+    <text x="410" y="364" fill="#5dff9a" font-size="10" text-anchor="middle">ulepsz, zaplanuj</text>
+  </g>
+
+  <g stroke-width="2.5" fill="none" filter="url(#loop-gl2)" opacity="0.9">
+    <path d="M 150 200 Q 200 130 246 128" stroke="#5dff9a" marker-end="url(#loop-a2)"/>
+    <path d="M 372 127 L 446 127" stroke="#ffd83a" marker-end="url(#loop-a2)"/>
+    <path d="M 572 128 Q 650 130 698 198" stroke="#ff5d5d" marker-end="url(#loop-a2)"/>
+    <path d="M 660 264 Q 560 330 472 344" stroke="#5db0ff" marker-end="url(#loop-a2)"/>
+    <path d="M 348 350 Q 220 330 138 264" stroke="#5dff9a" stroke-dasharray="7 5" marker-end="url(#loop-a2)"/>
+  </g>
+
+  <text x="410" y="402" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="middle" opacity="0.9" filter="url(#loop-gl2)">&gt; CO WYNIESIESZ — ZOSTAJE TWOJE. JEŚLI WRÓCISZ._</text>
+
+  <rect x="16" y="16" width="788" height="398" fill="url(#loop-sc2)"/>
+  <rect width="820" height="430" fill="url(#loop-vig2)"/>
+</svg>
+    </div>
+    <div class="diagram-cap">Każda wyprawa to mały dramat: chciwość kontra rozsądek. Im dłużej zostajesz, tym więcej zgarniesz — i tym większa szansa, że już nie wrócisz.</div>
+  </div>
+
+  <div class="pull">„Każdy problem ma więcej niż jedno rozwiązanie — jeśli umiesz odczytać sytuację."</div>
+</div>
+
+<hr class="divider">
+
+<!-- ══ MECHANIKI ══ -->
+<div class="section reveal">
+  <h2>Nowe pomysły, których nie znajdziesz gdzie indziej</h2>
+
+  <div class="mech">
+    <h3>Zwykły sprzęt jako narzędzie taktyczne</h3>
+    <p>Latarka oświetla drogę — ale tym samym maluje Ci na plecach cel. Radio ostrzega przed zagrożeniem — ale włączone, zdradza Twoje położenie. Niemal każdy przedmiot jest mieczem obosiecznym.</p>
+  </div>
+
+  <div class="mech">
+    <h3>Klucz wywalczony, nie odblokowany</h3>
+    <p>Nie przechodzisz dalej dlatego, że „osiągnąłeś poziom". Wstęp do nowego rejonu otwiera konkretny przedmiot — ukryty w najgroźniejszym zakątku albo trzymany przez bossa.</p>
+  </div>
+
+  <div class="mech">
+    <h3>Walka wręcz z prawdziwą głębią</h3>
+    <p>Kopniakiem odrzucisz wroga na ścianę — przyparty, obrywa mocniej. Możesz dobić leżącego cicho, bronią białą, oszczędzając nabój. Korytarz gra zupełnie inaczej niż otwarta przestrzeń.</p>
+  </div>
+
+  <div class="mech">
+    <h3>Śmierć tu nie cofa — uczy</h3>
+    <p>Zginiesz. Nieraz. Ale każda śmierć to konkretna lekcja: dlaczego wszedłeś za głęboko, czego nie wiedziałeś o tym wrogu, kiedy należało się wycofać.</p>
+  </div>
+
+  <div class="mech">
+    <h3>Jeden cel, sto sposobów</h3>
+    <p>Wroga można ominąć, wciągnąć w pułapkę, oślepić, odciągnąć hałasem — albo zastrzelić, jeśli ryzyko warto podjąć. Gra nagradza uważność i czytanie sytuacji.</p>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ══ GODZINA W ══ -->
+<div class="section reveal">
+  <h2>Masz czas do zmroku</h2>
+  <p>I tu zaczyna się prawdziwy horror. Za dnia strefa jest groźna, ale czytelna. Tyle że dzień się kończy — wraz ze zmrokiem nadchodzi godzina „W": Twoja ostatnia szansa, by dotrzeć do wyjścia, zanim zapadnie noc.</p>
+
+  <div class="term-frame">
+    <div class="term-header">
+      <span>ZEGAR STREFY :: CYKL DOBOWY</span>
+      <span class="badge" style="color:#ff5d5d">[ MASZ CZAS ]</span>
+    </div>
+    <div class="term-body diagram" id="diag-curfew">
+      <svg viewBox="0 0 820 360" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="curfew-crt3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#04140a"/><stop offset="100%" stop-color="#020c05"/>
+    </linearGradient>
+    <radialGradient id="curfew-vig3" cx="50%" cy="50%" r="75%">
+      <stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.55"/>
+    </radialGradient>
+    <filter id="curfew-gl3"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <pattern id="curfew-sc3" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.18"/></pattern>
+    <linearGradient id="curfew-gauge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3aff8a"/><stop offset="45%" stop-color="#ffd83a"/>
+      <stop offset="72%" stop-color="#ff8a3a"/><stop offset="100%" stop-color="#ff5d5d"/>
+    </linearGradient>
+  </defs>
+  <rect width="820" height="360" fill="url(#curfew-crt3)"/>
+  <rect x="16" y="16" width="788" height="328" fill="none" stroke="#3aff8a" stroke-width="2" opacity="0.85"/>
+  <rect x="22" y="22" width="776" height="316" fill="none" stroke="#3aff8a" stroke-width="1" opacity="0.4"/>
+  <text x="36" y="50" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="18" font-weight="bold" filter="url(#curfew-gl3)">ZEGAR STREFY :: CYKL DOBOWY</text>
+  <text x="784" y="50" fill="#ff5d5d" font-family="DejaVu Sans Mono, monospace" font-size="14" text-anchor="end" opacity="0.9" filter="url(#curfew-gl3)">[ MASZ CZAS DO ZMROKU ]</text>
+  <line x1="36" y1="60" x2="784" y2="60" stroke="#3aff8a" stroke-width="1" opacity="0.5"/>
+  <rect x="60" y="118" width="700" height="36" rx="2" fill="url(#curfew-gauge)" opacity="0.85" filter="url(#curfew-gl3)"/>
+  <rect x="60" y="118" width="700" height="36" rx="2" fill="none" stroke="#5dff9a" stroke-width="1.5" opacity="0.6"/>
+  <g filter="url(#curfew-gl3)">
+    <polygon points="500,106 510,118 490,118" fill="#ffffff"/>
+    <line x1="500" y1="118" x2="500" y2="154" stroke="#ffffff" stroke-width="2"/>
+    <text x="500" y="100" fill="#ffffff" font-family="DejaVu Sans Mono, monospace" font-size="12" text-anchor="middle">TY</text>
+  </g>
+  <g font-family="DejaVu Sans Mono, monospace" filter="url(#curfew-gl3)" text-anchor="middle">
+    <text x="150" y="198" fill="#7dffb0" font-size="16" font-weight="bold">DZIEŃ</text>
+    <text x="150" y="220" fill="#5dff9a" font-size="13">widzisz wszystko</text>
+    <text x="350" y="198" fill="#ffe87d" font-size="16" font-weight="bold">ZMIERZCH</text>
+    <text x="350" y="220" fill="#ffd83a" font-size="13">cienie się wydłużają</text>
+    <text x="555" y="198" fill="#ff9a9a" font-size="16" font-weight="bold">GODZINA "W"</text>
+    <text x="555" y="220" fill="#ff5d5d" font-size="13">ostatnia szansa</text>
+    <text x="700" y="198" fill="#ff5d5d" font-size="16" font-weight="bold">NOC</text>
+    <text x="700" y="220" fill="#ff5d5d" font-size="13">coś się budzi</text>
+  </g>
+  <g stroke="#5dff9a" stroke-width="1.5" opacity="0.6">
+    <line x1="250" y1="116" x2="250" y2="156"/>
+    <line x1="450" y1="116" x2="450" y2="156"/>
+    <line x1="640" y1="116" x2="640" y2="156"/>
+  </g>
+  <line x1="60" y1="255" x2="760" y2="255" stroke="#1f6b3f" stroke-width="1" opacity="0.5"/>
+  <text x="410" y="288" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="15" text-anchor="middle" filter="url(#curfew-gl3)">&gt; ŚWIATŁO TO BEZPIECZEŃSTWO.</text>
+  <text x="410" y="314" fill="#ff9a9a" font-family="DejaVu Sans Mono, monospace" font-size="15" text-anchor="middle" filter="url(#curfew-gl3)">&gt; ŚWIATŁO TO TEŻ CEL NA TWOICH PLECACH._</text>
+  <rect x="16" y="16" width="788" height="328" fill="url(#curfew-sc3)"/>
+  <rect width="820" height="360" fill="url(#curfew-vig3)"/>
+</svg>
+    </div>
+    <div class="diagram-cap">Światło chroni Cię przed jednymi rzeczami — i ściąga inne. Zarządzanie nim to nieustanna, nerwowa decyzja.</div>
+  </div>
+
+  <div class="term-frame" style="margin-top:16px">
+    <div class="term-header">
+      <span>ANALIZA :: SYSTEM ŚWIATŁA</span>
+      <span class="badge">[ RISK / REWARD ]</span>
+    </div>
+    <div class="term-body diagram" id="diag-light">
+      <svg viewBox="0 0 820 480" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="light-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#04140a"/>
+      <stop offset="100%" stop-color="#020c05"/>
+    </linearGradient>
+    <radialGradient id="light-vig" cx="50%" cy="50%" r="75%">
+      <stop offset="60%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.55"/>
+    </radialGradient>
+    <radialGradient id="light-beam1" cx="0%" cy="50%" r="100%">
+      <stop offset="0%" stop-color="#ffe87d" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ffe87d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="light-beam2" cx="0%" cy="50%" r="100%">
+      <stop offset="0%" stop-color="#ffe87d" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffe87d" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="light-glow">
+      <feGaussianBlur stdDeviation="1.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="light-glowred">
+      <feGaussianBlur stdDeviation="2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="light-scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#000" opacity="0.16"/>
+    </pattern>
+  </defs>
+
+  <rect width="820" height="480" fill="url(#light-bg)"/>
+  <rect x="14" y="14" width="792" height="452" fill="none" stroke="#3aff8a" stroke-width="2" opacity="0.8"/>
+  <rect x="20" y="20" width="780" height="440" fill="none" stroke="#3aff8a" stroke-width="1" opacity="0.3"/>
+
+  <!-- header -->
+  <text x="34" y="48" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="17" font-weight="bold" filter="url(#light-glow)">ANALIZA :: SYSTEM ŚWIATŁA</text>
+  <text x="786" y="48" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="13" text-anchor="end" opacity="0.8">[ RISK / REWARD ]</text>
+  <line x1="34" y1="58" x2="786" y2="58" stroke="#3aff8a" stroke-width="1" opacity="0.45"/>
+
+  <!-- column dividers -->
+  <line x1="293" y1="68" x2="293" y2="420" stroke="#1f4a30" stroke-width="1" opacity="0.6"/>
+  <line x1="560" y1="68" x2="560" y2="420" stroke="#1f4a30" stroke-width="1" opacity="0.6"/>
+
+  <!-- column headers -->
+  <g font-family="DejaVu Sans Mono, monospace" font-weight="bold" filter="url(#light-glow)">
+    <text x="155" y="85" fill="#3aff8a" font-size="13" text-anchor="middle">ZGASZONA</text>
+    <text x="424" y="85" fill="#ffd83a" font-size="13" text-anchor="middle">WŁĄCZONA</text>
+    <text x="686" y="85" fill="#ff5d5d" font-size="13" text-anchor="middle">CELUJE W TWARZ</text>
+  </g>
+  <line x1="34" y1="94" x2="786" y2="94" stroke="#1f4a30" stroke-width="1" opacity="0.5"/>
+
+  <!-- ── COL 1: OFF ── -->
+  <!-- figure in darkness -->
+  <g filter="url(#light-glow)">
+    <!-- dark silhouette -->
+    <circle cx="155" cy="175" r="18" fill="#0a1f10" stroke="#3a6a4a" stroke-width="1.5"/>
+    <line x1="155" y1="193" x2="155" y2="248" stroke="#3a6a4a" stroke-width="3"/>
+    <line x1="155" y1="210" x2="135" y2="235" stroke="#3a6a4a" stroke-width="2.5"/>
+    <line x1="155" y1="210" x2="175" y2="235" stroke="#3a6a4a" stroke-width="2.5"/>
+    <line x1="155" y1="248" x2="142" y2="278" stroke="#3a6a4a" stroke-width="2.5"/>
+    <line x1="155" y1="248" x2="168" y2="278" stroke="#3a6a4a" stroke-width="2.5"/>
+    <!-- eyes in the dark -->
+    <circle cx="108" cy="200" r="4" fill="#ff5d5d" filter="url(#light-glowred)" opacity="0.9"/>
+    <circle cx="122" cy="202" r="4" fill="#ff5d5d" filter="url(#light-glowred)" opacity="0.9"/>
+    <circle cx="195" cy="195" r="3.5" fill="#ff5d5d" filter="url(#light-glowred)" opacity="0.7"/>
+    <circle cx="207" cy="198" r="3.5" fill="#ff5d5d" filter="url(#light-glowred)" opacity="0.7"/>
+  </g>
+
+  <!-- col 1 labels -->
+  <g font-family="DejaVu Sans Mono, monospace" filter="url(#light-glow)">
+    <text x="155" y="310" fill="#3aff8a" font-size="13" text-anchor="middle">+ niewidoczny</text>
+    <text x="155" y="332" fill="#3aff8a" font-size="13" text-anchor="middle">+ cichy</text>
+    <text x="155" y="360" fill="#ff5d5d" font-size="13" text-anchor="middle">— ślepy</text>
+    <text x="155" y="382" fill="#ff5d5d" font-size="13" text-anchor="middle">— otoczony</text>
+  </g>
+
+  <!-- ── COL 2: ON ── -->
+  <!-- figure with beam -->
+  <g filter="url(#light-glow)">
+    <!-- beam -->
+    <path d="M 390 175 L 530 140 L 530 210 Z" fill="url(#light-beam1)"/>
+    <!-- figure -->
+    <circle cx="375" cy="175" r="18" fill="#1a2a1a" stroke="#7dffb0" stroke-width="2"/>
+    <line x1="375" y1="193" x2="375" y2="248" stroke="#7dffb0" stroke-width="3"/>
+    <!-- flashlight hand -->
+    <line x1="375" y1="210" x2="395" y2="220" stroke="#7dffb0" stroke-width="2.5"/>
+    <rect x="392" y="216" width="22" height="9" rx="2" fill="#ffe87d" fill-opacity="0.5" stroke="#ffe87d" stroke-width="1.5"/>
+    <line x1="375" y1="210" x2="355" y2="235" stroke="#7dffb0" stroke-width="2.5"/>
+    <line x1="375" y1="248" x2="362" y2="278" stroke="#7dffb0" stroke-width="2.5"/>
+    <line x1="375" y1="248" x2="388" y2="278" stroke="#7dffb0" stroke-width="2.5"/>
+    <!-- a watching eye just outside the beam -->
+    <circle cx="480" cy="250" r="4" fill="#ff5d5d" filter="url(#light-glowred)" opacity="0.75"/>
+    <circle cx="493" cy="252" r="4" fill="#ff5d5d" filter="url(#light-glowred)" opacity="0.75"/>
+  </g>
+
+  <g font-family="DejaVu Sans Mono, monospace" filter="url(#light-glow)">
+    <text x="424" y="310" fill="#3aff8a" font-size="13" text-anchor="middle">+ widzisz drogę</text>
+    <text x="424" y="332" fill="#3aff8a" font-size="13" text-anchor="middle">+ odganiasz bestie</text>
+    <text x="424" y="360" fill="#ff5d5d" font-size="13" text-anchor="middle">— widać Cię z daleka</text>
+    <text x="424" y="382" fill="#ff5d5d" font-size="13" text-anchor="middle">— pożera baterię</text>
+  </g>
+
+  <!-- ── COL 3: AIMED AT FACE ── -->
+  <!-- enemy figure aiming beam at player -->
+  <g filter="url(#light-glow)">
+    <!-- enemy -->
+    <circle cx="700" cy="175" r="18" fill="#1a1010" stroke="#ff9a9a" stroke-width="2"/>
+    <!-- helmet box -->
+    <rect x="688" y="158" width="24" height="12" rx="2" fill="#ff5d5d" fill-opacity="0.2" stroke="#ff9a9a" stroke-width="1.5"/>
+    <line x1="700" y1="193" x2="700" y2="248" stroke="#ff9a9a" stroke-width="3"/>
+    <line x1="700" y1="210" x2="678" y2="220" stroke="#ff9a9a" stroke-width="2.5"/>
+    <!-- enemy flashlight aimed LEFT at player -->
+    <rect x="648" y="217" width="22" height="9" rx="2" fill="#ffe87d" fill-opacity="0.5" stroke="#ffe87d" stroke-width="1.5"/>
+    <path d="M 648 219 L 570 195 L 570 235 Z" fill="url(#light-beam2)"/>
+    <line x1="700" y1="210" x2="720" y2="235" stroke="#ff9a9a" stroke-width="2.5"/>
+    <line x1="700" y1="248" x2="687" y2="278" stroke="#ff9a9a" stroke-width="2.5"/>
+    <line x1="700" y1="248" x2="713" y2="278" stroke="#ff9a9a" stroke-width="2.5"/>
+    <!-- blinded player silhouette at beam end -->
+    <circle cx="590" cy="215" r="12" fill="#0a0a0a" stroke="#5d5d3a" stroke-width="1"/>
+    <!-- flash burst on player face -->
+    <circle cx="590" cy="215" r="6" fill="#ffe87d" opacity="0.6" filter="url(#light-glow)"/>
+  </g>
+
+  <g font-family="DejaVu Sans Mono, monospace" filter="url(#light-glow)">
+    <text x="686" y="310" fill="#ff5d5d" font-size="13" text-anchor="middle">— tracisz orientację</text>
+    <text x="686" y="332" fill="#ff5d5d" font-size="13" text-anchor="middle">— nie widzisz wroga</text>
+    <text x="686" y="360" fill="#3aff8a" font-size="13" text-anchor="middle">+ wróg się odsłania</text>
+    <text x="686" y="382" fill="#ffd83a" font-size="13" text-anchor="middle">± broń gotowa</text>
+  </g>
+
+  <!-- bottom rule -->
+  <line x1="34" y1="408" x2="786" y2="408" stroke="#1f4a30" stroke-width="1" opacity="0.5"/>
+  <text x="410" y="432" fill="#5dff9a" font-family="DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle" filter="url(#light-glow)">&gt; ŚWIATŁO TO BROŃ. ŚWIATŁO TO CEL NA TWOICH PLECACH._</text>
+
+  <rect x="14" y="14" width="792" height="452" fill="url(#light-scan)"/>
+  <rect width="820" height="480" fill="url(#light-vig)"/>
+</svg>
+    </div>
+    <div class="diagram-cap">Latarka chroni i zdradza jednocześnie. Wróg też o tym wie — i używa jej przeciwko Tobie.</div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ══ BESTIE ══ -->
+<div class="section reveal">
+  <h2>Bestie z folkloru — każdą pokonuje się inaczej</h2>
+  <p>Potwory nie giną od samego ostrzału. Każda istota z ludowych wierzeń ma swoją „regułę" — starą zasadę, którą musisz odkryć i uszanować, trochę jak w bestiariuszu z „Wiedźmina". Wiedza, nie tylko amunicja, utrzymuje Cię przy życiu.</p>
+
+  <div class="akta red reveal">
+    <div class="akta-hdr">AKTA :: DZIKI (MUTANT) <span style="font-size:9px;opacity:.6">BESTIA</span></div>
+    <div class="akta-traits">
+      <span class="t-r">SZARŻA · atakuje z pełnym sprintem</span><br>
+      <span class="t-r">nie zatrzymuje się na ostrzał</span><br>
+      <span class="t-g">żelazo · cisza · nie wchodź na jego teren</span>
+    </div>
+    <p>Nie strzela — szarżuje. Biegnie prosto bez zwalniania, nawet trafiony. Folklor mówi: żelazo, cisza, nie naruszaj rewiru.</p>
+  </div>
+
+  <div class="akta red reveal">
+    <div class="akta-hdr">AKTA :: STRZYGA <span style="font-size:9px;opacity:.6">BOSS</span></div>
+    <div class="akta-traits">
+      <span class="t-r">nie ginie od jednego zastrzelenia</span><br>
+      <span class="t-r">podnosi się — musisz dobić ręcznie</span><br>
+      <span class="t-g">jedyna szansa: finisher z bliska</span>
+    </div>
+    <p>Pada po serii strzałów — ale podnosi się, jeśli jej nie dobijesz z bliska. Stara zasada mówi: strzygi nie wystarczy zabić.</p>
+  </div>
+
+  <div class="akta yellow reveal">
+    <div class="akta-hdr">AKTA :: POŁUDNICA <span style="font-size:9px;opacity:.6">FOLKLOR</span></div>
+    <div class="akta-traits">
+      <span class="t-y">poluje TYLKO w pełnym świetle</span><br>
+      <span class="t-y">słońce i blask latarki = jej żywioł</span><br>
+      <span class="t-g">w cieniu jesteś bezpieczny</span>
+    </div>
+    <p>Odwraca zasady. Poluje wyłącznie w pełnym świetle — w słońcu i blasku latarki. W cieniu jest bezsilna. Mrok, którego się bałeś, staje się schronieniem.</p>
+  </div>
+
+  <div class="akta blue reveal">
+    <div class="akta-hdr">AKTA :: BYT W MROKU <span style="font-size:9px;opacity:.6">FOLKLOR</span></div>
+    <div class="akta-traits">
+      <span class="t-b">żyje w ciemności · ucieka od światła</span><br>
+      <span class="t-b">niewidoczny poza wiązką latarki</span><br>
+      <span class="t-y">para z Południcą = brak bezpiecznego poziomu</span>
+    </div>
+    <p>Przeciwieństwo Południcy. Żyje tylko w ciemności, ucieka przed Twoim światłem. Zapuść obie istoty w jedno miejsce — i nie zostanie Ci żaden bezpieczny poziom światła.</p>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ══ WROGOWIE ══ -->
+<div class="section reveal">
+  <h2>Wrogowie — każdy wymaga innej taktyki</h2>
+  <p class="dim">Różnica to nie tylko punkty życia i obrażenia. Z każdym walczy się zupełnie inaczej.</p>
+
+  <div class="akta green reveal">
+    <div class="akta-hdr">AKTA :: BANDYTA <span style="font-size:9px;opacity:.6">LUDZKI</span></div>
+    <div class="akta-traits">
+      <span class="t-g">DWURURKA · zasięg krótki · cios zabójczy</span><br>
+      <span class="t-g">2 strzały, potem długi reload</span><br>
+      <span class="t-r">przeżyj te 2 sekundy — i go masz</span>
+    </div>
+    <p>Groźny tylko z bliska. Sztuka w tym, by przetrwać te dwie sekundy huku i rzucić się na niego, gdy łamie broń.</p>
+  </div>
+
+  <div class="akta red reveal">
+    <div class="akta-hdr">AKTA :: NAJEMNIK <span style="font-size:9px;opacity:.6">LUDZKI</span></div>
+    <div class="akta-traits">
+      <span class="t-r">KARABIN · strzela z dala · zmienia pozycję</span><br>
+      <span class="t-r">flankuje na hałas · oślepia latarką</span><br>
+      <span class="t-g">[ "ten groźny" ]</span>
+    </div>
+    <p>Odpowiednik wymagającego gracza z sieciowych strzelanin. Razi z dystansu, zmienia pozycję po każdym strzale, podchodzi na hałas. Straszny, ale uczciwy.</p>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ══ EKWIPUNEK ══ -->
+<div class="section reveal">
+  <h2>Broń i ekwipunek — wszystko ma drugie dno</h2>
+
+  <div class="icard reveal">
+    <div class="icard-img">
+      <svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="130" fill="#03110a"/>
+        <rect x="6" y="6" width="308" height="118" fill="none" stroke="#3aff8a" stroke-width="1.5" opacity=".7"/>
+        <text x="16" y="27" fill="#5dff9a" font-family="monospace" font-size="13" font-weight="bold">SPRZĘT :: AK-47</text>
+        <line x1="16" y1="35" x2="304" y2="35" stroke="#3aff8a" opacity=".4"/>
+        <g stroke="#7dffb0" stroke-width="2" fill="none">
+          <path d="M 22 60 L 198 60 L 198 67 L 148 67 L 148 75 L 120 75 L 120 67 L 22 67 Z" fill="#3aff8a" fill-opacity=".12"/>
+          <path d="M 120 75 L 112 96 L 130 96 L 135 75"/>
+          <path d="M 198 63 L 230 56"/>
+          <path d="M 48 67 L 43 80 L 63 80 L 68 67"/>
+        </g>
+        <text x="16" y="115" fill="#ffe87d" font-family="monospace" font-size="9">ręczny przeładunek · zacięcia usuwasz sam</text>
+      </svg>
+    </div>
+    <div class="icard-txt">
+      <h3>AK-47</h3>
+      <p>Przeładowanie to ręczna sekwencja: wyrzuć magazynek, wsuń nowy, przeładuj — pod presją. A gdy broń się zatnie, usuwasz zacięcie sam, w środku strzelaniny.</p>
+    </div>
+  </div>
+
+  <div class="icard reveal">
+    <div class="icard-img">
+      <svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="ib" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ffe87d" stop-opacity=".5"/><stop offset="100%" stop-color="#ffe87d" stop-opacity="0"/></linearGradient></defs>
+        <rect width="320" height="130" fill="#03110a"/>
+        <rect x="6" y="6" width="308" height="118" fill="none" stroke="#3aff8a" stroke-width="1.5" opacity=".7"/>
+        <text x="16" y="27" fill="#5dff9a" font-family="monospace" font-size="13" font-weight="bold">SPRZĘT :: LATARKA</text>
+        <line x1="16" y1="35" x2="304" y2="35" stroke="#3aff8a" opacity=".4"/>
+        <rect x="28" y="50" width="36" height="14" rx="2" fill="#3aff8a" fill-opacity=".15" stroke="#7dffb0" stroke-width="2"/>
+        <path d="M 64 47 L 73 52 L 73 62 L 64 66 Z" fill="#ffe87d" fill-opacity=".4" stroke="#ffe87d" stroke-width="1.5"/>
+        <path d="M 73 52 L 138 40 L 138 74 L 73 62 Z" fill="url(#ib)"/>
+        <text x="155" y="52" fill="#ffe87d" font-family="monospace" font-size="12">+ widzisz w mroku</text>
+        <text x="155" y="68" fill="#ff9a9a" font-family="monospace" font-size="12">- zdradza pozycję</text>
+        <text x="155" y="84" fill="#9accff" font-family="monospace" font-size="12">! oślepia z bliska</text>
+        <text x="155" y="100" fill="#5dff9a" font-family="monospace" font-size="12">! odgania Byt w Mroku</text>
+      </svg>
+    </div>
+    <div class="icard-txt">
+      <h3>Latarka</h3>
+      <p>Najbardziej wielofunkcyjny przedmiot w grze. Pozwala widzieć, ale pożera baterię i zdradza Cię wrogom. Z bliska oślepia. Odgania Byt w Mroku.</p>
+    </div>
+  </div>
+
+  <div class="icard reveal">
+    <div class="icard-img">
+      <svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="130" fill="#03110a"/>
+        <rect x="6" y="6" width="308" height="118" fill="none" stroke="#3aff8a" stroke-width="1.5" opacity=".7"/>
+        <text x="16" y="27" fill="#5dff9a" font-family="monospace" font-size="13" font-weight="bold">SPRZĘT :: RADIO</text>
+        <line x1="16" y1="35" x2="304" y2="35" stroke="#3aff8a" opacity=".4"/>
+        <g stroke="#7dffb0" stroke-width="2" fill="none">
+          <rect x="32" y="44" width="30" height="48" rx="3" fill="#3aff8a" fill-opacity=".12"/>
+          <line x1="47" y1="44" x2="47" y2="33"/><circle cx="47" cy="31" r="2.5" fill="#7dffb0"/>
+          <rect x="37" y="50" width="20" height="12" fill="#3aff8a" fill-opacity=".2"/>
+          <circle cx="43" cy="76" r="3.5"/><circle cx="55" cy="76" r="3.5"/>
+          <path d="M 72 56 Q 85 64 72 72" opacity=".8"/>
+          <path d="M 80 50 Q 99 64 80 78" opacity=".55"/>
+        </g>
+        <text x="155" y="56" fill="#ffe87d" font-family="monospace" font-size="12">+ szum: coś jest blisko</text>
+        <text x="155" y="74" fill="#ff9a9a" font-family="monospace" font-size="12">- włączone zdradza Cię</text>
+        <text x="155" y="94" fill="#5dff9a" font-family="monospace" font-size="11">jak Silent Hill / STALKER</text>
+      </svg>
+    </div>
+    <div class="icard-txt">
+      <h3>Radio</h3>
+      <p>Działa w obie strony. Szum ostrzega, że coś jest blisko. Ale włączone, nadaje Twoją pozycję temu czemuś. Słuchać dalej czy oślepnąć?</p>
+    </div>
+  </div>
+
+  <div class="icard reveal">
+    <div class="icard-img">
+      <svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="130" fill="#03110a"/>
+        <rect x="6" y="6" width="308" height="118" fill="none" stroke="#3aff8a" stroke-width="1.5" opacity=".7"/>
+        <text x="16" y="27" fill="#5dff9a" font-family="monospace" font-size="13" font-weight="bold">SPRZĘT :: ŁOM</text>
+        <line x1="16" y1="35" x2="304" y2="35" stroke="#3aff8a" opacity=".4"/>
+        <g stroke="#7dffb0" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M 44 94 L 82 54 Q 87 47 80 43 Q 72 41 68 49"/>
+          <path d="M 44 94 L 49 102"/>
+        </g>
+        <text x="120" y="58" fill="#ffe87d" font-family="monospace" font-size="12">! cicha broń</text>
+        <text x="120" y="76" fill="#9accff" font-family="monospace" font-size="12">! podważa drzwi</text>
+        <text x="120" y="94" fill="#9accff" font-family="monospace" font-size="12">! dobija bez kul</text>
+      </svg>
+    </div>
+    <div class="icard-txt">
+      <h3>Łom</h3>
+      <p>Cicha broń bez huku. Podważa zablokowane drzwi i skrzynie. Dobija leżącego wroga bez marnowania naboju. Trzy problemy, jedno narzędzie.</p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ══ LORE ══ -->
+<div class="section reveal">
+  <h2>Świat oparty na słowiańskiej grozie</h2>
+  <p>Potwory nie są generycznymi „mutantami" — to istoty z polskiego i słowiańskiego folkloru: południca, strzyga, utopiec, leszy. A pomysł, który spina wszystko w całość, brzmi tak: <em>folklor nigdy nie był bajką — był ostrzeżeniem.</em></p>
+  <p>Ludowe przestrogi (nie wychodź w samo południe, sól próg, nie wymawiaj imienia) to pamięć po czymś, co już kiedyś się przedarło. Katastrofa z lat 80. nie stworzyła potworów — ona tylko otworzyła drzwi na nowo.</p>
+  <p>Świat opowiada się z dwóch perspektyw, które nigdy się nie zgadzają: zimnowojennych raportów wojskowych i wiejskich zapisków pełnych zabobonu. Prawda leży gdzieś pomiędzy — i nigdy nie pada wprost.</p>
+
+  <div class="specbox">
+    <div class="spec-title">W SKRÓCIE</div>
+    <div class="specrow"><span class="k">GATUNEK</span><span class="v">Taktyczny extraction shooter / survival horror, dla jednego gracza</span></div>
+    <div class="specrow"><span class="k">WIDOK</span><span class="v">Z góry, ukośny — estetyka PS1/PS2; dźwięk ważniejszy niż grafika</span></div>
+    <div class="specrow"><span class="k">ŚWIAT</span><span class="v">Wschodni Blok, lata 80. — słowiański folklor + sci-fi + groza w stylu Lovecrafta</span></div>
+    <div class="specrow"><span class="k">SÓL</span><span class="v">Pętla wejdź–szukaj–przetrwaj–wyjdź; jeden ciągły obszar; godzina „W"</span></div>
+    <div class="specrow"><span class="k">PLAN</span><span class="v">Prototyp → darmowe demo → wczesny dostęp</span></div>
+    <div class="specrow"><span class="k">W KLIMACIE</span><span class="v">STALKER · Zero Sievert · Tarkov · Darkwood · Signalis · Silent Hill</span></div>
+  </div>
+</div>
+
+<!-- ══ CLOSING ══ -->
+<div class="closing reveal">
+  <div style="font-family:var(--mono);font-size:10px;color:var(--green-dim);letter-spacing:2px;margin-bottom:20px">
+    WERSJA ROBOCZA // PROJEKT W PRODUKCJI
+  </div>
+  <div class="big-pull">„Twoją bazą jest opuszczona stacja kolejowa. Nikt Cię tu nie przysłał. Wracasz tu między wyprawami — i z każdą, wracasz do czegoś, co coraz bardziej przypomina dom."</div>
+  <p style="font-size:13px;color:var(--text-dim)">Gra jest w aktywnej produkcji. Najbliższy cel to darmowe demo — pionowy plaster rozgrywki, który pozwoli poczuć klimat i mechaniki zanim cokolwiek kupisz. Jesteś wśród pierwszych, którzy widzą ten projekt.</p>
+  <p style="font-family:var(--mono);font-size:10px;color:var(--green);margin-top:20px">Dzięki za czas.<span class="cursor"></span></p>
+</div>
+
+<script>
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      // Trigger diagram animations
+      const diag = e.target.querySelector('.diagram, .term-body.diagram');
+      if (diag) setTimeout(() => diag.classList.add('animating'), 400);
+      if (e.target.classList.contains('diagram')) {
+        setTimeout(() => e.target.classList.add('animating'), 400);
+      }
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Also observe term-body diagrams directly
+document.querySelectorAll('.term-body.diagram').forEach(el => {
+  const obs2 = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('animating'), 300);
+        obs2.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  obs2.observe(el);
+});
+
+// ── ADD ANIMATION CLASSES TO SVG ELEMENTS ──
+// Map: cordon path, checkpoints, base
+document.querySelectorAll('#diag-map path[d*="M 155"]').forEach(el => el.classList.add('cordon-path'));
+document.querySelectorAll('#diag-map polygon').forEach(el => el.classList.add('checkpoint'));
+document.querySelectorAll('#diag-map circle[r="4"]').forEach(el => el.classList.add('base-glow'));
+
+// Loop: arrow paths
+document.querySelectorAll('#diag-loop path[stroke="#5dff9a"], #diag-loop path[stroke="#ffd83a"], #diag-loop path[stroke="#ff5d5d"], #diag-loop path[stroke="#5db0ff"]').forEach(el => el.classList.add('loop-arrow'));
+
+// Curfew: the gauge rect
+document.querySelectorAll('#diag-curfew rect[fill="url"]').forEach(el => el.classList.add('gauge-fill'));
+// target fill with gradient
+document.querySelectorAll('#diag-curfew rect').forEach(el => {
+  if (el.getAttribute('fill') && el.getAttribute('fill').includes('gauge')) el.classList.add('gauge-fill');
+});
+
+// Light: eye dots and beams
+document.querySelectorAll('#diag-light circle').forEach(el => {
+  if (el.getAttribute('fill') === '#ff5d5d') el.classList.add('eye-dot');
+});
+document.querySelectorAll('#diag-light path').forEach(el => {
+  const fill = el.getAttribute('fill') || '';
+  if (fill.includes('beam') || fill.includes('ffe87d')) el.classList.add('light-beam');
+});
+</script>
+</body>
+</html>
